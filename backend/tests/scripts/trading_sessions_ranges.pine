@@ -1,0 +1,96 @@
+//@version=6
+indicator("Trading Sessions & Ranges", shorttitle="Session Ranges", overlay=true, max_boxes_count=500, max_labels_count=500)
+
+// ==========================================
+// SESSION SETTINGS
+// ==========================================
+
+groupAsia = "Asian Session"
+showAsia = input.bool(true, "Show Asian Session", group=groupAsia)
+asiaSession = input.session("0900-1500", "Session Time", group=groupAsia)
+asiaTimezone = input.string("Asia/Tokyo", "Timezone", group=groupAsia)
+asiaColor = input.color(color.blue, "Color", group=groupAsia)
+
+groupLondon = "London Session"
+showLondon = input.bool(true, "Show London Session", group=groupLondon)
+londonSession = input.session("0800-1630", "Session Time", group=groupLondon)
+londonTimezone = input.string("Europe/London", "Timezone", group=groupLondon)
+londonColor = input.color(color.orange, "Color", group=groupLondon)
+
+groupNY = "New York Session"
+showNY = input.bool(true, "Show New York Session", group=groupNY)
+nySession = input.session("0930-1600", "Session Time", group=groupNY)
+nyTimezone = input.string("America/New_York", "Timezone", group=groupNY)
+nyColor = input.color(color.green, "Color", group=groupNY)
+
+// ==========================================
+// DISPLAY SETTINGS
+// ==========================================
+
+groupDisplay = "Display Settings"
+
+showLabels = input.bool(true, "Show Session Labels", group=groupDisplay)
+showHighLow = input.bool(true, "Show High / Low Range", group=groupDisplay)
+boxTransparency = input.int(85, "Box Transparency", minval=0, maxval=100, group=groupDisplay)
+
+// ==========================================
+// SESSION FUNCTION
+// ==========================================
+
+sessionRange(enabled, sessionTime, timezone, sessionColor) =>
+
+    inSession = enabled and not na(time(timeframe.period, sessionTime, timezone))
+
+    newSession = inSession and not inSession[1]
+
+    var float sessionHigh = na
+    var float sessionLow = na
+    var box sessionBox = na
+    var label sessionLabel = na
+
+    if newSession
+        sessionHigh := high
+        sessionLow := low
+
+        sessionBox := box.new(
+             left=bar_index,
+             top=high,
+             right=bar_index,
+             bottom=low,
+             bgcolor=color.new(sessionColor, boxTransparency),
+             border_color=color.new(sessionColor, 20)
+         )
+
+        if showLabels
+            sessionLabel := label.new(
+                 bar_index,
+                 high,
+                 "",
+                 style=label.style_label_down,
+                 color=sessionColor,
+                 textcolor=color.white,
+                 size=size.small
+             )
+
+    if inSession
+        sessionHigh := math.max(nz(sessionHigh, high), high)
+        sessionLow := math.min(nz(sessionLow, low), low)
+
+        box.set_right(sessionBox, bar_index)
+        box.set_top(sessionBox, sessionHigh)
+        box.set_bottom(sessionBox, sessionLow)
+
+        if showLabels and not na(sessionLabel)
+            label.set_x(sessionLabel, bar_index)
+            label.set_y(sessionLabel, sessionHigh)
+            label.set_text(sessionLabel, "HIGH: " + str.tostring(sessionHigh, format.mintick) + "\nLOW: " + str.tostring(sessionLow, format.mintick))
+
+// ==========================================
+// APPLY SESSIONS
+// ==========================================
+
+sessionRange(showAsia, asiaSession, asiaTimezone, asiaColor)
+
+sessionRange(showLondon, londonSession, londonTimezone, londonColor)
+
+sessionRange(showNY, nySession, nyTimezone, nyColor)

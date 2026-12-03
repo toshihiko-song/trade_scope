@@ -1,0 +1,319 @@
+//@version=6
+indicator("Turtle Breakout - Revelio Enhanced", shorttitle="Turtle Breakout", overlay=true, max_lines_count=500)
+
+//====================================================
+// INPUTS
+//====================================================
+
+string TZ = "America/New_York"
+
+int N = input.int(20, "Entry lookback (days)", minval=2, maxval=400, group="Rules")
+int M = input.int(10, "Exit lookback (days)", minval=2, maxval=400, group="Rules")
+int atrLen = input.int(20, "ATR length (days)", minval=2, maxval=400, group="Rules")
+float atrMult = input.float(2.0, "Stop loss (ATR multiplier)", minval=0.5, step=0.5, group="Rules")
+
+bool enableLong = input.bool(true, "Enable Long", group="Trade Direction")
+bool enableShort = input.bool(true, "Enable Short", group="Trade Direction")
+
+bool dayTrading = input.bool(true, "Enable scheduled daily close/re-entry", group="Schedule")
+int closeH = input.int(16, "Close hour (NY)", minval=0, maxval=23, inline="close", group="Schedule")
+int closeMin = input.int(30, "Minute", minval=0, maxval=55, step=5, inline="close", group="Schedule")
+int openH = input.int(18, "Re-entry hour (NY)", minval=0, maxval=23, inline="open", group="Schedule")
+int openMin = input.int(0, "Minute", minval=0, maxval=55, step=5, inline="open", group="Schedule")
+
+bool showBg = input.bool(true, "Shade active positions", group="Display")
+bool showBands = input.bool(true, "Show entry bands", group="Display")
+bool showStops = input.bool(true, "Show active stops", group="Display")
+bool showSignals = input.bool(true, "Show entry/exit markers", group="Display")
+bool showTradeLines = input.bool(true, "Show completed trade lines", group="Display")
+
+//====================================================
+// VALIDATION
+//====================================================
+
+int CLOSE_M = closeH * 60 + closeMin
+int OPEN_M = openH * 60 + openMin
+
+if barstate.isfirst
+    if not chart.is_standard
+        runtime.error("Use standard candles.")
+
+    if dayTrading and not timeframe.isintraday
+        runtime.error("Disable scheduled daily close/re-entry when using daily or higher timeframes.")
+
+    if dayTrading and CLOSE_M >= OPEN_M
+        runtime.error("Close time must be earlier than re-entry time.")
+
+//====================================================
+// DAILY DATA
+// Uses completed daily candles regardless of chart timeframe.
+//====================================================
+
+[dailyEntryHigh, dailyEntryLow, dailyExitLow, dailyExitHigh, dailyATR] = request.security(
+     syminfo.tickerid,
+     "D",
+     [
+         ta.highest(high[1], N),
+         ta.lowest(low[1], N),
+         ta.lowest(low[1], M),
+         ta.highest(high[1], M),
+         ta.atr(atrLen)[1]
+     ],
+     lookahead=barmerge.lookahead_on
+ )
+
+//====================================================
+// SCHEDULE
+//====================================================
+
+int nyMin = hour(time, TZ) * 60 + minute(time, TZ)
+int nyDow = dayofweek(time, TZ)
+
+bool allowed = not dayTrading or (
+     (nyMin < CLOSE_M or nyMin >= OPEN_M) and
+     nyDow != dayofweek.saturday and
+     not (nyDow == dayofweek.sunday and nyMin < OPEN_M) and
+     not (nyDow == dayofweek.friday and nyMin >= CLOSE_M)
+ )
+
+deadlineFor(int t) =>
+    int mins = hour(t, TZ) * 60 + minute(t, TZ)
+    int d = timestamp(
+         TZ,
+         year(t, TZ),
+         month(t, TZ),
+         dayofmonth(t, TZ) + (mins >= CLOSE_M ? 1 : 0),
+         0,
+         0
+     )
+
+    while dayofweek(d, TZ) == dayofweek.saturday or dayofweek(d, TZ) == dayofweek.sunday
+        d := timestamp(TZ, year(d, TZ), month(d, TZ), dayofmonth(d, TZ) + 1, 0, 0)
+
+    timestamp(TZ, year(d, TZ), month(d, TZ), dayofmonth(d, TZ), closeH, closeMin)
+
+//====================================================
+// POSITION STATE
+// 1 = Long, -1 = Short, 0 = Flat
+//====================================================
+
+var int signalDir = 0
+var int heldDir = 0
+
+var float stop = na
+var int deadline = na
+
+var int signalStart = na
+var float signalPrice = na
+var int lastHeldTime = na
+var float lastHeldPrice = na
+
+var bool signalMarked = false
+
+bool entryEvent = false
+bool shortEntryEvent = false
+bool reentryEvent = false
+bool shortReentryEvent = false
+bool closeEvent = false
+bool exitEvent = false
+
+float entryMark = na
+float exitMark = na
+
+//====================================================
+// BREAKOUT AND EXIT LOGIC
+//====================================================
+
+if barstate.isconfirmed and not na(dailyEntryHigh) and not na(dailyEntryLow) and not na(dailyExitLow) and not na(dailyExitHigh) and not na(dailyATR)
+
+    int previousDir = signalDir
+
+    bool longBreakout = previousDir == 0 and enableLong and high > dailyEntryHigh
+    bool shortBreakout = previousDir == 0 and enableShort and low < dailyEntryLow
+
+    bool newBreakout = longBreakout or shortBreakout
+
+    // Establish a new trade signal.
+    if longBreakout
+        signalDir := 1
+        stop := math.max(dailyEntryHigh, open) - atrMult * dailyATR
+
+    else if shortBreakout
+        signalDir := -1
+        stop := math.min(dailyEntryLow, open) + atrMult * dailyATR
+
+    // Calculate active exit level.
+    float activeExit = signalDir == 1
+         ? math.max(stop, dailyExitLow)
+         : signalDir == -1
+         ? math.min(stop, dailyExitHigh)
+         : na
+
+    // Check whether the trade has reached its exit.
+    bool longExit = signalDir == 1 and low < activeExit
+    bool shortExit = signalDir == -1 and high > activeExit
+
+    exitEvent := longExit or shortExit
+
+    float signalExit = na
+
+    if exitEvent
+        signalExit := signalDir == 1
+             ? math.min(open, activeExit)
+             : math.max(open, activeExit)
+
+        signalDir := 0
+
+    // Handle missed scheduled closes.
+    if dayTrading and heldDir != 0 and not na(deadline) and time >= deadline
+        heldDir := 0
+        closeEvent := true
+
+    // Handle entry and re-entry.
+    if heldDir == 0 and allowed
+
+        bool validLong = signalDir == 1 and open >= activeExit
+        bool validShort = signalDir == -1 and open <= activeExit
+
+        bool longEntry = longBreakout
+        bool shortEntry = shortBreakout
+
+        bool longReentry = not newBreakout and validLong
+        bool shortReentry = not newBreakout and validShort
+
+        if longEntry or shortEntry or longReentry or shortReentry
+
+            if not signalMarked
+                entryMark := signalDir == 1
+                     ? (longBreakout ? math.max(dailyEntryHigh, open) : open)
+                     : (shortBreakout ? math.min(dailyEntryLow, open) : open)
+
+                signalStart := time
+                signalPrice := entryMark
+                signalMarked := true
+
+            heldDir := signalDir
+            deadline := deadlineFor(time)
+
+            entryEvent := longEntry
+            shortEntryEvent := shortEntry
+            reentryEvent := longReentry
+            shortReentryEvent := shortReentry
+
+    // Track position.
+    if heldDir != 0
+
+        lastHeldTime := time
+        lastHeldPrice := close
+
+        // Close at scheduled time.
+        if dayTrading and time_close >= deadline
+            heldDir := 0
+            closeEvent := true
+
+        // Exit if stop or trailing exit is reached.
+        else if exitEvent
+            lastHeldPrice := signalExit
+            heldDir := 0
+
+    // Record completed trades.
+    if exitEvent and signalMarked
+
+        exitMark := signalExit
+
+        if showTradeLines
+            line.new(
+                 signalStart,
+                 signalPrice,
+                 time,
+                 lastHeldPrice,
+                 xloc=xloc.bar_time,
+                 color=lastHeldPrice >= signalPrice ? color.lime : color.red,
+                 style=line.style_dashed,
+                 width=2
+             )
+
+        signalMarked := false
+
+//====================================================
+// PLOTS
+//====================================================
+
+float activeStop = signalDir == 1
+     ? math.max(stop, dailyExitLow)
+     : signalDir == -1
+     ? math.min(stop, dailyExitHigh)
+     : na
+
+plot(showBands ? dailyEntryHigh : na, "Long Entry Band", color=color.teal, linewidth=2, style=plot.style_stepline)
+plot(showBands ? dailyEntryLow : na, "Short Entry Band", color=color.fuchsia, linewidth=2, style=plot.style_stepline)
+
+plot(showBands ? dailyExitLow : na, "Long Exit Band", color=color.orange, style=plot.style_stepline)
+plot(showBands ? dailyExitHigh : na, "Short Exit Band", color=color.purple, style=plot.style_stepline)
+
+plot(showStops ? activeStop : na, "Active Exit", color=color.red, linewidth=2, style=plot.style_linebr)
+
+//====================================================
+// POSITION BACKGROUND
+//====================================================
+
+bgcolor(
+     showBg and heldDir == 1 ? color.new(color.blue, 80) :
+     showBg and heldDir == -1 ? color.new(color.red, 80) :
+     na,
+     title="Position Held"
+ )
+
+//====================================================
+// SIGNAL MARKERS
+//====================================================
+
+// GREEN BUY ARROW
+plotshape(
+     showSignals and not na(entryMark) and signalDir == 1,
+     title="LONG BUY",
+     style=shape.arrowup,
+     location=location.belowbar,
+     color=color.lime,
+     size=size.large,
+     text="BUY",
+     textcolor=color.lime
+ )
+
+// RED SELL ARROW
+plotshape(
+     showSignals and not na(entryMark) and signalDir == -1,
+     title="SHORT SELL",
+     style=shape.arrowdown,
+     location=location.abovebar,
+     color=color.red,
+     size=size.large,
+     text="SELL",
+     textcolor=color.red
+ )
+
+// ORANGE EXIT MARKER
+plotshape(
+     showSignals and not na(exitMark),
+     title="EXIT",
+     style=shape.xcross,
+     location=location.absolute,
+     color=color.orange,
+     size=size.large,
+     text="EXIT",
+     textcolor=color.orange
+ )
+
+//====================================================
+// ALERTS
+//====================================================
+
+alertcondition(entryEvent, "Long Entry", "Turtle: LONG entry on {{ticker}}")
+alertcondition(shortEntryEvent, "Short Entry", "Turtle: SHORT entry on {{ticker}}")
+
+alertcondition(reentryEvent, "Long Re-entry", "Turtle: LONG re-entry on {{ticker}}")
+alertcondition(shortReentryEvent, "Short Re-entry", "Turtle: SHORT re-entry on {{ticker}}")
+
+alertcondition(closeEvent, "Scheduled Close", "Turtle: scheduled position close on {{ticker}}")
+
+alertcondition(exitEvent, "Signal Exit", "Turtle: position exit on {{ticker}}")

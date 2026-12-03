@@ -1,0 +1,213 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. "Ink" dark theme by default; a soft "paper" light theme via html:not(.dark).
+ * Market colors are teal (up) / coral (down); the brand accent is an indigo→violet gradient
+ * used sparingly (focus rings, active states, key CTAs).
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.985 0.003 270);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.97 0.004 270);
+  --elevated: oklch(1 0 0);
+  --foreground: oklch(0.22 0.02 270);
+  --muted: oklch(0.55 0.02 270);
+  --subtle: oklch(0.7 0.015 270);
+  --border: oklch(0.22 0.02 270 / 0.08);
+  --border-strong: oklch(0.22 0.02 270 / 0.14);
+  --accent: oklch(0.58 0.2 277);
+  --accent-2: oklch(0.6 0.22 300);
+  --accent-foreground: oklch(0.99 0 0);
+  --up: oklch(0.66 0.13 180);
+  --down: oklch(0.64 0.19 15);
+  --warn: oklch(0.75 0.15 75);
+  --glow: oklch(0.58 0.2 277 / 0.12);
+  --chart-grid: rgba(20, 24, 40, 0.05);
+  --chart-text: #6b7080;
+  --shadow: 0 1px 2px rgb(15 18 30 / 0.06), 0 8px 24px -8px rgb(15 18 30 / 0.12);
+}
+
+.dark {
+  --background: oklch(0.14 0.008 275);
+  --surface: oklch(0.17 0.01 275);
+  --surface-2: oklch(0.2 0.012 275);
+  --elevated: oklch(0.215 0.013 275);
+  --foreground: oklch(0.94 0.008 275);
+  --muted: oklch(0.66 0.015 275);
+  --subtle: oklch(0.5 0.015 275);
+  --border: oklch(1 0 0 / 0.065);
+  --border-strong: oklch(1 0 0 / 0.11);
+  --accent: oklch(0.68 0.17 280);
+  --accent-2: oklch(0.7 0.19 305);
+  --accent-foreground: oklch(0.99 0 0);
+  --up: oklch(0.78 0.13 180);
+  --down: oklch(0.72 0.16 15);
+  --warn: oklch(0.82 0.14 80);
+  --glow: oklch(0.68 0.17 280 / 0.16);
+  --chart-grid: rgba(255, 255, 255, 0.035);
+  --chart-text: #7c8194;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 40px -12px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-elevated: var(--elevated);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-panel: var(--shadow);
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-flash-up: flash-up 0.9s ease-out;
+  --animate-flash-down: flash-down 0.9s ease-out;
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes flash-up {
+    0% { background-color: color-mix(in oklch, var(--up) 22%, transparent); }
+    100% { background-color: transparent; }
+  }
+  @keyframes flash-down {
+    0% { background-color: color-mix(in oklch, var(--down) 22%, transparent); }
+    100% { background-color: transparent; }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--accent) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--accent) 70%, transparent);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+@layer components {
+  /* Glass panel: hairline border, soft inner highlight, subtle depth. */
+  .panel {
+    background: color-mix(in oklch, var(--surface) 88%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .accent-gradient {
+    background-image: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .accent-text {
+    background-image: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--elevated) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  /* Ambient backdrop behind the workspace. */
+  .ambient {
+    background:
+      radial-gradient(60rem 30rem at 10% -10%, var(--glow), transparent 60%),
+      radial-gradient(40rem 24rem at 110% 110%, color-mix(in oklch, var(--accent-2) 10%, transparent), transparent 60%),
+      var(--background);
+  }
+}
+
+/* Smooth colour cross-fade while the theme switches (class is removed after 400ms). */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease !important;
+}
+
+/* Resizable panel handles */
+[data-separator] {
+  position: relative;
+  outline: none;
+  transition: background-color 0.2s ease;
+}
+[data-separator]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+[data-separator][aria-orientation='vertical']::after {
+  width: 2px;
+}
+[data-separator][aria-orientation='horizontal']::after {
+  height: 2px;
+}
+[data-separator]:hover::after,
+[data-separator][data-separator-state='drag']::after,
+[data-separator]:focus-visible::after {
+  opacity: 0.7;
+}
+
+/* Eraser tool: KLineChart sets inline cursors on its layers, so override them. */
+.eraser-mode,
+.eraser-mode * {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='%23fff' stroke='%23111318' stroke-width='1.6' stroke-linejoin='round'><path d='m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21z'/><path d='M22 21H7' fill='none' stroke='%23fff'/></svg>") 4 19, crosshair !important;
+}
