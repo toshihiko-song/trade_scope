@@ -286,7 +286,7 @@ export function ChartView() {
 
   return (
     <div className="relative h-full w-full overflow-hidden" onContextMenu={onContextMenu}>
-      <div ref={containerRef} className={cn('absolute inset-0 pl-12', activeTool === ERASER && 'eraser-mode')} />
+      <div ref={containerRef} className={cn('absolute inset-0 md:pl-12', activeTool === ERASER && 'eraser-mode')} />
       <DrawingToolbar
         onClear={() => {
           void drawings.clearAll().then(() => toast.success('All drawings removed'))
@@ -310,7 +310,7 @@ export function ChartView() {
               <button
                 onClick={resetView}
                 aria-label="Reset chart"
-                className="panel flex h-7 items-center gap-1 rounded-full bg-elevated/95 px-2.5 text-[11px] font-medium text-muted shadow-lg backdrop-blur transition-colors hover:text-foreground [&_svg]:size-3.5"
+                className="float step flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-muted hover:text-foreground [&_svg]:size-3.5"
               >
                 <ChevronsRight /> Latest
               </button>
@@ -327,14 +327,14 @@ export function ChartView() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.35 } }}
-            className="pointer-events-none absolute inset-0 flex items-center justify-center pl-12"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center md:pl-12"
           >
-            <div className="flex items-end gap-1.5">
+            <div className="flex h-7 items-end gap-1.5">
               {[0, 1, 2, 3, 4].map((i) => (
                 <motion.span
                   key={i}
-                  className="w-1.5 rounded-full accent-gradient"
-                  animate={{ height: [10, 28, 10] }}
+                  className="h-7 w-1.5 origin-bottom rounded-full bg-accent/80"
+                  animate={{ scaleY: [0.3, 1, 0.3] }}
                   transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.12, ease: 'easeInOut' }}
                 />
               ))}
@@ -347,9 +347,9 @@ export function ChartView() {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex items-center justify-center pl-12"
+            className="absolute inset-0 flex items-center justify-center md:pl-12"
           >
-            <div className="panel max-w-sm rounded-xl p-6 text-center">
+            <div className="panel mx-4 max-w-sm rounded-lg p-6 text-center">
               <p className="font-medium">Couldn't load {symbol}</p>
               <p className="mt-1 text-sm text-muted">{error}</p>
               <Button className="mt-4" size="sm" onClick={() => setReloadKey((k) => k + 1)}>
@@ -489,7 +489,7 @@ export function ChartView() {
 
       {/* Text note editor */}
       <Dialog open={Boolean(textEdit)} onOpenChange={(o) => !o && textEdit && (drawings.setText(textEdit.id, textEdit.text), setTextEdit(null))}>
-        <DialogContent title="Text note" className="w-[min(400px,calc(100vw-2rem))]">
+        <DialogContent title="Text note" className="sm:w-[min(400px,calc(100vw-2rem))]">
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -497,7 +497,7 @@ export function ChartView() {
               setTextEdit(null)
             }}
           >
-            <div className="px-6 py-5">
+            <div className="px-5 py-4 sm:px-6 sm:py-5">
               <Input autoFocus value={textEdit?.text ?? ''} onChange={(e) => setTextEdit((t) => (t ? { ...t, text: e.target.value } : t))} placeholder="Write a note…" />
             </div>
             <DialogFooter>
@@ -538,7 +538,7 @@ function FloatingMenu({ at, onClose, children }: { at: { x: number; y: number } 
           exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.1 } }}
           transition={{ type: 'spring', stiffness: 520, damping: 34 }}
           style={{ left: Math.min(at.x, window.innerWidth - 240), top: Math.min(at.y, window.innerHeight - 220) }}
-          className="panel fixed z-50 w-56 origin-top-left rounded-lg bg-elevated p-1"
+          className="float fixed z-50 w-56 origin-top-left rounded-md p-1"
           onPointerDown={(e) => e.stopPropagation()}
         >
           {children}

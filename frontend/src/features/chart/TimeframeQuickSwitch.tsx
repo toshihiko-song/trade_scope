@@ -55,7 +55,7 @@ function QuickBox({ text }: { text: string }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.12 } }}
       transition={{ type: 'spring', stiffness: 520, damping: 34 }}
-      className="panel absolute top-4 left-1/2 z-30 w-64 -translate-x-1/2 overflow-hidden rounded-xl bg-elevated/95 shadow-2xl backdrop-blur"
+      className="float absolute top-3 left-1/2 z-30 w-64 -translate-x-1/2 overflow-hidden rounded-md"
       data-testid="tf-quick-switch"
     >
       <div className="flex items-center gap-2 border-b border-border px-3">
@@ -90,8 +90,8 @@ function QuickBox({ text }: { text: string }) {
               }}
               onMouseEnter={() => setActive(options.indexOf(tf))}
               className={cn(
-                'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors',
-                tf === pick ? 'bg-accent/15 text-foreground' : 'text-muted hover:text-foreground',
+                'flex w-full items-center justify-between rounded-sm px-2.5 py-2 text-left text-[13.5px] transition-colors duration-150',
+                tf === pick ? 'bg-accent/15 text-foreground' : 'text-muted hover:bg-surface-2 hover:text-foreground',
               )}
             >
               <span className="font-mono font-medium">{TF_LABEL[tf]}</span>
@@ -99,7 +99,7 @@ function QuickBox({ text }: { text: string }) {
             </button>
           ))
         ) : (
-          <p className="px-2.5 py-2 text-xs text-subtle">
+          <p className="px-2.5 py-2 text-[13px] leading-snug text-subtle">
             {unavailable
               ? `${TF_LABEL[exact]} isn't available for ${displaySymbol(symbol)}`
               : 'No matching timeframe. Try 1, 5, 15, 1h, 4h, 1d or 1w.'}

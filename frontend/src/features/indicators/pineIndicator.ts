@@ -245,7 +245,7 @@ function paintExtras(
           else [x1, y1] = [bounding.width, ry]
         }
       }
-      ctx.strokeStyle = ln.color ?? '#7c6cff'
+      ctx.strokeStyle = ln.color ?? '#5ab9fc'
       ctx.lineWidth = ln.width || 1
       ctx.setLineDash(ln.style === 'dotted' ? [1.5, 3] : ln.style === 'dashed' ? [6, 4] : [])
       ctx.beginPath()
@@ -287,11 +287,11 @@ function paintExtras(
         } else {
           continue
         }
-        const color = p.color ?? (dir <= 0 ? '#ff7a8a' : '#3dd6c0')
+        const color = p.color ?? (dir <= 0 ? '#ff6d72' : '#3ddc9a')
         drawShape(ctx, p.shape, p.char, x, y, size, color)
         if (p.text) {
           ctx.fillStyle = p.textColor ?? color
-          ctx.font = "500 10px 'Geist Variable', sans-serif"
+          ctx.font = "500 10px 'Chivo Variable', sans-serif"
           ctx.textAlign = 'center'
           ctx.textBaseline = dir < 0 ? 'bottom' : 'top'
           ctx.fillText(p.text, x, dir < 0 ? y - size - 3 : y + size + 3)
@@ -341,8 +341,8 @@ function paintBoxes(
     }
     if (b.text) {
       const px = FONT_PX[b.textSize] ?? 11
-      ctx.font = `500 ${px}px 'Geist Variable', sans-serif`
-      ctx.fillStyle = b.textColor ?? '#e6e8ef'
+      ctx.font = `500 ${px}px 'Chivo Variable', sans-serif`
+      ctx.fillStyle = b.textColor ?? '#e9edf3'
       ctx.textAlign = b.textHalign === 'left' ? 'left' : b.textHalign === 'right' ? 'right' : 'center'
       const tx = b.textHalign === 'left' ? x1 + 4 : b.textHalign === 'right' ? x2 - 4 : x1 + w / 2
       const lines = b.text.split('\n')
@@ -368,7 +368,7 @@ function paintLabels(
     const y = yAxis.convertToPixel(lb.y)
     if (x < -200 || x > bounding.width + 200) continue
     const px = FONT_PX[lb.size] ?? 11
-    const color = lb.color ?? '#2196f3'
+    const color = lb.color ?? '#5ab9fc'
     const style = lb.style
     const lines = lb.text ? lb.text.split('\n') : []
 
@@ -385,7 +385,7 @@ function paintLabels(
     }
 
     // Bubble with a pointer at (x, y).
-    ctx.font = `500 ${px}px 'Geist Variable', sans-serif`
+    ctx.font = `500 ${px}px 'Chivo Variable', sans-serif`
     const lineH = px + 3
     const textW = Math.max(0, ...lines.map((l) => ctx.measureText(l).width))
     const padX = 6
@@ -450,7 +450,7 @@ function drawTextBlock(
   const lineH = px + 3
   const blockH = lines.length * lineH
   const top = anchor === 'top' ? y : anchor === 'bottom' ? y - blockH : y - blockH / 2
-  ctx.font = `500 ${px}px 'Geist Variable', sans-serif`
+  ctx.font = `500 ${px}px 'Chivo Variable', sans-serif`
   ctx.fillStyle = color
   ctx.textBaseline = 'top'
   ctx.textAlign = align === 'left' ? 'left' : align === 'right' ? 'right' : 'center'
@@ -459,8 +459,8 @@ function drawTextBlock(
 
 /* ---- strategy trades ------------------------------------------------------------------------ */
 
-const UP = '#3dd6c0'
-const DOWN = '#ff7a8a'
+const UP = '#3ddc9a'
+const DOWN = '#ff6d72'
 
 function paintTrades(
   ctx: CanvasRenderingContext2D,
@@ -525,7 +525,7 @@ function paintTrades(
 }
 
 function tradeLabel(ctx: CanvasRenderingContext2D, x: number, y: number, text: string, color: string, side: 'above' | 'below') {
-  ctx.font = "500 10px 'Geist Variable', sans-serif"
+  ctx.font = "500 10px 'Chivo Variable', sans-serif"
   const w = ctx.measureText(text).width + 10
   const h = 15
   const top = side === 'above' ? y - h : y
@@ -591,7 +591,7 @@ function drawShape(ctx: CanvasRenderingContext2D, shape: string, char: string | 
       ctx.stroke()
       break
     case 'char':
-      ctx.font = `${r * 2}px 'Geist Variable', sans-serif`
+      ctx.font = `${r * 2}px 'Chivo Variable', sans-serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillText(char ?? '★', x, y)

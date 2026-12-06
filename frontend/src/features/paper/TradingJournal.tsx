@@ -60,33 +60,33 @@ export default function TradingJournal() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
-      className="fixed inset-0 z-40 bg-black/45 p-3 backdrop-blur-[2px]"
+      className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px] sm:p-3"
       onPointerDown={(e) => e.target === e.currentTarget && close()}
     >
       <motion.section
         initial={{ y: 12, scale: 0.99 }}
         animate={{ y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-        className="panel flex h-full flex-col overflow-hidden rounded-xl bg-surface"
+        className="panel flex h-full flex-col overflow-hidden rounded-none border-0 sm:rounded-lg sm:border"
         role="region"
         aria-label="Trading dashboard"
       >
         {/* Header */}
-        <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-5 py-3">
-          <div className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-lg accent-gradient text-white">
+        <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-3 py-2.5 sm:px-5 sm:py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface-2 text-accent">
               <LayoutDashboard className="size-4" />
             </span>
             <div>
               <h2 className="flex items-center gap-2 text-[14px] font-semibold">
-                Trading dashboard <span className="rounded bg-up/12 px-1.5 py-px text-[9px] font-bold tracking-widest text-up uppercase">Paper</span>
+                Trading dashboard <span className="rounded-sm border border-up/25 bg-up/10 px-1.5 py-px text-[10.5px] font-medium text-up">Paper</span>
               </h2>
-              <p className="text-[11px] text-subtle">Closed trades only, in your local time · unrealized P&amp;L is shown separately</p>
+              <p className="hidden text-[11px] text-subtle lg:block">Closed trades only, in your local time · unrealized P&amp;L is shown separately</p>
             </div>
           </div>
-          <div className="flex-1" />
+          <div className="hidden flex-1 sm:block" />
           {account && (
-            <div className="flex items-center gap-4 text-[11px]">
+            <div className="no-scrollbar order-last flex w-full items-center gap-4 overflow-x-auto text-[11px] sm:order-none sm:w-auto">
               <HeaderStat label="Equity">{equity === null ? '—' : <NumberFlow value={equity} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />}</HeaderStat>
               <HeaderStat label="Available">{formatMoney(account.available)}</HeaderStat>
               <HeaderStat label={`Unrealized · ${positions.length} open`} className={tone(unrealized)}>
@@ -98,47 +98,50 @@ export default function TradingJournal() {
               <ResetAccountButton initial={account.initialBalance} feeRate={account.feeRate} />
             </div>
           )}
-          <button onClick={close} className="rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Close dashboard">
+          <button onClick={close} data-tap className="step order-1 shrink-0 rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-foreground sm:order-none" aria-label="Close dashboard">
             <X className="size-4" />
           </button>
         </header>
 
         {/* Tabs & filters */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-5 py-2">
+        <div className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-3 py-2 sm:flex-wrap sm:overflow-visible sm:px-5">
           {tabs.map(([id, label, Icon]) => (
             <button
               key={id}
               onClick={() => j.setTab(id)}
-              className={cn('relative flex h-8 items-center gap-1.5 rounded-md px-3 text-[12px] font-medium transition-colors', j.tab === id ? 'text-foreground' : 'text-muted hover:text-foreground')}
+              className={cn(
+                'relative flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-3 text-[12px] font-medium whitespace-nowrap transition-colors duration-150',
+                j.tab === id ? 'text-foreground' : 'text-muted hover:text-foreground',
+              )}
             >
-              {j.tab === id && <motion.span layoutId="journal-tab" className="absolute inset-0 rounded-md bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+              {j.tab === id && <motion.span layoutId="journal-tab" className="absolute inset-0 rounded-sm bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
               <Icon className="relative size-3.5" />
               <span className="relative">{label}</span>
             </button>
           ))}
           <div className="flex-1" />
-          <div className="flex h-8 items-center rounded-md bg-surface-2/60 p-0.5" role="radiogroup" aria-label="Period">
+          <div className="flex h-8 shrink-0 items-center rounded-md bg-surface-2/60 p-0.5" role="radiogroup" aria-label="Period">
             {(Object.keys(PERIOD_LABEL) as Period[]).map((p) => (
               <button
                 key={p}
                 role="radio"
                 aria-checked={j.period === p}
                 onClick={() => j.setFilters({ period: p })}
-                className={cn('relative h-7 rounded px-2.5 text-[11px] font-medium', j.period === p ? 'text-foreground' : 'text-muted hover:text-foreground')}
+                className={cn('relative h-7 rounded-sm px-2.5 text-[11px] font-medium', j.period === p ? 'text-foreground' : 'text-muted hover:text-foreground')}
               >
-                {j.period === p && <motion.span layoutId="journal-period" className="absolute inset-0 rounded bg-elevated shadow-sm ring-1 ring-border" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+                {j.period === p && <motion.span layoutId="journal-period" className="absolute inset-0 rounded-sm border border-border-strong bg-elevated" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
                 <span className="relative">{PERIOD_LABEL[p]}</span>
               </button>
             ))}
           </div>
           <Select
-            className="h-8 w-44 text-[12px]"
+            className="h-8 w-36 shrink-0 text-[12px] sm:w-44"
             value={j.symbol ?? '*'}
             onValueChange={(v) => j.setFilters({ symbol: v === '*' ? null : v })}
             options={[{ value: '*', label: 'All symbols' }, ...symbols.map((s) => ({ value: s, label: displaySymbol(s) }))]}
           />
           <Select
-            className="h-8 w-28 text-[12px]"
+            className="h-8 w-32 shrink-0 text-[12px]"
             value={j.side}
             onValueChange={(v) => j.setFilters({ side: v as typeof j.side })}
             options={[
@@ -152,7 +155,7 @@ export default function TradingJournal() {
         {/* Body */}
         <div className="min-h-0 flex-1">
           {isLoading ? (
-            <div className="skeleton m-4 h-[calc(100%-2rem)] rounded-lg" />
+            <div className="skeleton m-4 h-[calc(100%-2rem)] rounded-md" />
           ) : !allTrades.length ? (
             <NoTrades onTrade={close} />
           ) : (
@@ -160,7 +163,7 @@ export default function TradingJournal() {
               <motion.div key={j.tab} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className="h-full">
                 {j.tab === 'overview' && <Overview s={stats} onOpenTrade={close} />}
                 {j.tab === 'calendar' && (
-                  <div className="h-full overflow-y-auto p-5">
+                  <div className="h-full overflow-y-auto p-3 sm:p-5">
                     <PnlCalendar
                       daily={stats.daily}
                       onPickDay={(k) => {
@@ -174,7 +177,7 @@ export default function TradingJournal() {
                   <div className="flex h-full flex-col">
                     {day && (
                       <div className="flex items-center gap-2 px-4 pt-2 text-[12px]">
-                        <span className="rounded-md bg-accent/12 px-2 py-1 text-accent">
+                        <span className="rounded-sm border border-accent/30 bg-accent/10 px-2 py-1 text-accent">
                           {dayTitle.format(new Date(`${day}T00:00:00`))}
                           <button onClick={() => setDay(null)} className="ml-2 hover:text-foreground" aria-label="Show all days">
                             ×
@@ -212,9 +215,9 @@ function Overview({ s, onOpenTrade }: { s: JournalStats; onOpenTrade: () => void
   }
 
   return (
-    <div className="@container h-full overflow-y-auto p-4">
+    <div className="@container h-full overflow-y-auto p-3 sm:p-4">
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-2 @min-[720px]:grid-cols-4 @min-[1250px]:grid-cols-8">
+        <div className="grid grid-cols-2 gap-2 @min-[680px]:grid-cols-4 @min-[1250px]:grid-cols-8">
           <Kpi label="Net P&L" tone={tone(s.net)} sub={`${formatPercent(s.returnPct)} on ${formatMoney(s.startEquity)}`}>
             {formatMoney(s.net, true)}
           </Kpi>
@@ -241,7 +244,7 @@ function Overview({ s, onOpenTrade }: { s: JournalStats; onOpenTrade: () => void
           </Kpi>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 @min-[1000px]:grid-cols-[2fr_1fr]">
+        <div className="grid grid-cols-1 gap-3 @min-[960px]:grid-cols-[2fr_1fr]">
           <Card title="Equity (realized)" className="h-[300px]">
             {s.equity.length > 1 ? <EquityChart data={s.equity} initial={s.startEquity} syncId={syncId} /> : <Placeholder>Not enough trades for a curve.</Placeholder>}
           </Card>
@@ -250,7 +253,7 @@ function Overview({ s, onOpenTrade }: { s: JournalStats; onOpenTrade: () => void
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 @min-[1000px]:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 @min-[620px]:grid-cols-2 @min-[1000px]:grid-cols-3">
           <Card title="P&L distribution" hint="trades per P&L range" className="h-[230px]">
             <DistributionChart bins={s.distribution} />
           </Card>
@@ -262,7 +265,7 @@ function Overview({ s, onOpenTrade }: { s: JournalStats; onOpenTrade: () => void
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 @min-[1000px]:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 @min-[620px]:grid-cols-2 @min-[1000px]:grid-cols-3">
           <Card title="Best trades" icon={<Trophy className="size-3.5 text-up" />}>
             <TradeList trades={s.best} empty="No winning trades." onOpen={onOpenTrade} />
           </Card>
@@ -274,7 +277,7 @@ function Overview({ s, onOpenTrade }: { s: JournalStats; onOpenTrade: () => void
             right={
               <div className="flex rounded-md bg-surface-2/60 p-0.5 text-[10px]">
                 {(['symbol', 'side', 'leverage', 'margin', 'exit'] as const).map((k) => (
-                  <button key={k} onClick={() => setBreakdown(k)} className={cn('rounded px-1.5 py-0.5 font-medium capitalize', breakdown === k ? 'bg-elevated text-foreground shadow-sm' : 'text-muted')}>
+                  <button key={k} onClick={() => setBreakdown(k)} className={cn('rounded px-1.5 py-0.5 font-medium capitalize', breakdown === k ? 'border border-border-strong bg-elevated text-foreground' : 'text-muted')}>
                     {k}
                   </button>
                 ))}
@@ -317,7 +320,7 @@ function WinsLosses({ s }: { s: JournalStats }) {
       </div>
       <table className="w-full text-[12px]">
         <thead>
-          <tr className="text-[10px] tracking-wider text-subtle uppercase">
+          <tr className="text-[11px] font-medium text-subtle">
             <th />
             <th className="pb-1 text-right font-semibold">Wins</th>
             <th className="pb-1 text-right font-semibold">Losses</th>
@@ -356,7 +359,7 @@ function TradeList({ trades, empty, onOpen }: { trades: PaperTrade[]; empty: str
               useWorkspace.getState().focusChart(new Date(t.openedAt).getTime())
               onOpen()
             }}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12px] hover:bg-surface-2/60"
+            className="step flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[12px] hover:bg-surface-2"
             title={t.note || 'Show on chart'}
           >
             <span className={cn('h-6 w-0.5 rounded-full', t.side === 'long' ? 'bg-up' : 'bg-down')} />
@@ -384,7 +387,7 @@ function BreakdownTable({ rows }: { rows: (Group & { key: string; label: string 
     <div className="max-h-56 overflow-y-auto">
       <table className="w-full text-[12px]">
         <thead className="sticky top-0 bg-surface">
-          <tr className="text-[10px] tracking-wider text-subtle uppercase">
+          <tr className="text-[11px] font-medium text-subtle">
             <th className="pb-1 text-left font-semibold" />
             <th className="pb-1 text-right font-semibold">Trades</th>
             <th className="pb-1 text-right font-semibold">Win</th>
@@ -414,7 +417,7 @@ function NoTrades({ onTrade }: { onTrade: () => void }) {
   return (
     <div className="flex h-full items-center justify-center p-6">
       <div className="max-w-sm text-center">
-        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-xl bg-accent/12 text-accent">
+        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-md border border-accent/30 bg-accent/10 text-accent">
           <LayoutDashboard className="size-5" />
         </span>
         <p className="font-medium">No closed trades yet</p>
@@ -437,8 +440,8 @@ function NoTrades({ onTrade }: { onTrade: () => void }) {
 
 function HeaderStat({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <div className="hidden text-right md:block">
-      <p className="text-[9px] font-medium tracking-wider text-subtle uppercase">{label}</p>
+    <div className="shrink-0 text-right">
+      <p className="text-[11px] font-medium whitespace-nowrap text-subtle">{label}</p>
       <p className={cn('tabular font-mono text-[13px] font-semibold', className)}>{children}</p>
     </div>
   )
@@ -446,8 +449,8 @@ function HeaderStat({ label, className, children }: { label: string; className?:
 
 function Kpi({ label, sub, tone: toneClass, children }: { label: string; sub?: string; tone?: string; children: ReactNode }) {
   return (
-    <div className="panel min-w-0 rounded-lg bg-surface-2/40 px-3 py-2">
-      <p className="truncate text-[10px] font-medium tracking-wider text-subtle uppercase">{label}</p>
+    <div className="min-w-0 rounded-md border border-border bg-surface-2/40 px-3 py-2">
+      <p className="truncate text-[11px] font-medium text-subtle">{label}</p>
       <p className={cn('tabular truncate font-mono text-[17px] font-semibold', toneClass ?? 'text-foreground')}>{children}</p>
       {sub && <p className="tabular truncate text-[10px] text-muted">{sub}</p>}
     </div>
@@ -456,8 +459,8 @@ function Kpi({ label, sub, tone: toneClass, children }: { label: string; sub?: s
 
 function MiniStat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-md bg-surface-2/50 px-2 py-1.5">
-      <p className="text-[9px] tracking-wider text-subtle uppercase">{label}</p>
+    <div className="rounded-sm bg-surface-2/50 px-2 py-1.5">
+      <p className="text-[11px] font-medium text-subtle">{label}</p>
       <p className="tabular font-mono text-[12px] font-semibold">{children}</p>
     </div>
   )
@@ -465,9 +468,9 @@ function MiniStat({ label, children }: { label: string; children: ReactNode }) {
 
 function Card({ title, hint, icon, right, className, children }: { title: string; hint?: string; icon?: ReactNode; right?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={cn('panel flex min-w-0 flex-col rounded-xl bg-surface-2/30 p-3', className)}>
+    <section className={cn('flex min-w-0 flex-col rounded-md border border-border bg-surface-2/30 p-3', className)}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted uppercase">
+        <h3 className="flex items-center gap-1.5 text-[12px] font-medium text-muted">
           {icon}
           {title}
           {hint && <span className="font-normal tracking-normal text-subtle normal-case">· {hint}</span>}

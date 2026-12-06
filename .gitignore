@@ -85,3 +85,4 @@ temp/
 *.tmp
 *.bak
 *.cache
+*.claude

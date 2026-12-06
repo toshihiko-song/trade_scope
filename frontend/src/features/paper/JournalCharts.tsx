@@ -4,14 +4,14 @@ import { useMemo, useState } from 'react'
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { formatMoney, tone } from '@/features/backtest/format'
-import { PALETTE } from '@/features/chart/theme'
+import { MONO_FONT, PALETTE } from '@/features/chart/theme'
 import { useWorkspace } from '@/features/workspace/store'
 import { formatCompact } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 
 import { type Bucket, dayKey, type JournalStats } from './journal'
 
-const MONO = { fontSize: 10, fontFamily: 'Geist Mono Variable, monospace' }
+const MONO = { fontSize: 10, fontFamily: MONO_FONT }
 
 function usePalette() {
   return PALETTE[useWorkspace((s) => s.theme)]
@@ -22,7 +22,7 @@ const radius = (v: number) => (v >= 0 ? [4, 4, 0, 0] : [0, 0, 4, 4]) as unknown 
 
 function TipBox({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="panel rounded-lg bg-elevated/95 px-3 py-2 text-[11px] shadow-xl">
+    <div className="float rounded-md px-3 py-2 text-[11px]">
       <p className="mb-0.5 font-medium">{title}</p>
       {children}
     </div>
@@ -134,11 +134,11 @@ export function PnlCalendar({ daily, onPickDay }: { daily: JournalStats['daily']
     <div className="flex h-full flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1">
-          <button onClick={() => step(-1)} className="rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Previous month">
+          <button onClick={() => step(-1)} data-tap className="step rounded-sm p-1.5 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Previous month">
             <ChevronLeft className="size-4" />
           </button>
           <span className="w-36 text-center text-[13px] font-semibold">{monthFmt.format(first)}</span>
-          <button onClick={() => step(1)} className="rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Next month">
+          <button onClick={() => step(1)} data-tap className="step rounded-sm p-1.5 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Next month">
             <ChevronRight className="size-4" />
           </button>
         </div>
@@ -151,7 +151,7 @@ export function PnlCalendar({ daily, onPickDay }: { daily: JournalStats['daily']
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-[repeat(7,minmax(0,1fr))_minmax(84px,0.9fr)] gap-1.5 text-[11px]">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Week'].map((d) => (
-          <div key={d} className="pb-0.5 text-center text-[10px] font-semibold tracking-wider text-subtle uppercase">
+          <div key={d} className="pb-0.5 text-center text-[11px] font-medium text-subtle">
             {d}
           </div>
         ))}
@@ -173,7 +173,7 @@ export function PnlCalendar({ daily, onPickDay }: { daily: JournalStats['daily']
                   onClick={() => info && onPickDay?.(k)}
                   title={info ? `${fullDayFmt.format(new Date(`${k}T00:00:00`))}: ${formatMoney(info.pnl, true)} · ${info.trades} trades · ${info.wins} won` : undefined}
                   className={cn(
-                    'flex min-h-14 flex-col justify-between rounded-lg border p-1.5 text-left transition-colors',
+                    'flex min-h-14 flex-col justify-between rounded-sm border p-1.5 text-left transition-colors duration-150',
                     info ? 'border-transparent hover:ring-1 hover:ring-border-strong' : 'border-border/60 bg-surface-2/20',
                     k === today && 'ring-1 ring-accent/60',
                   )}
@@ -189,7 +189,7 @@ export function PnlCalendar({ daily, onPickDay }: { daily: JournalStats['daily']
                 </button>
               )
             }),
-            <div key={`w${w}`} className="flex min-h-14 flex-col justify-center rounded-lg bg-surface-2/40 px-2 text-right">
+            <div key={`w${w}`} className="flex min-h-14 flex-col justify-center rounded-sm bg-surface-2/40 px-2 text-right">
               <span className={cn('tabular font-mono text-[11px] font-semibold', weekTrades ? tone(weekNet) : 'text-subtle')}>{weekTrades ? formatCompact(weekNet) : '—'}</span>
               <span className="text-[9px] text-muted">{weekTrades ? `${weekTrades} trades` : ''}</span>
             </div>,

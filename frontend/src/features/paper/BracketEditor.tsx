@@ -69,7 +69,8 @@ export function BracketEditor({ position: p, children, align = 'start' }: { posi
               key={pc}
               title={`${pc}% from entry`}
               onClick={() => setValues((s) => ({ ...s, [w]: (p.entryPrice * (1 + (sign * pc) / 100)).toFixed(precision) }))}
-              className="h-8 shrink-0 rounded bg-surface-2/60 px-1.5 text-[10px] font-medium text-muted hover:text-foreground"
+              data-dense
+              className="h-9 shrink-0 rounded-sm bg-surface-2/60 px-2 text-[11px] font-medium text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
             >
               {pc}%
             </button>
@@ -96,7 +97,7 @@ export function BracketEditor({ position: p, children, align = 'start' }: { posi
       }}
     >
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent className="w-72 space-y-3" align={align} onClick={(e) => e.stopPropagation()}>
+      <PopoverContent className="w-[min(18rem,calc(100vw-1.5rem))] space-y-3" align={align} onClick={(e) => e.stopPropagation()}>
         <div className="text-[12px]">
           <p className="font-medium">
             {displaySymbol(p.symbol)} <span className={p.side === 'long' ? 'text-up' : 'text-down'}>{p.side} {p.leverage}× {p.marginMode}</span>

@@ -24,7 +24,7 @@ export function InputControl({ spec, value, onChange }: { spec: ScriptInput; val
     )
   }
   if (spec.type === 'color') {
-    const hex = String(value ?? '#8b7cff').slice(0, 7)
+    const hex = String(value ?? '#5ab9fc').slice(0, 7)
     return (
       <Field label={spec.title}>
         <div className="flex items-center gap-2">

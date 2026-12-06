@@ -14,7 +14,7 @@ export function AlertEventsLog() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-4 py-2">
+      <div className="flex items-center justify-between px-3 py-2 sm:px-4">
         <span className="text-[11px] text-subtle">{events.length} events</span>
         {events.length > 0 && (
           <Button variant="ghost" size="sm" onClick={() => clear.mutate()}>
@@ -22,12 +22,12 @@ export function AlertEventsLog() {
           </Button>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-auto">
         {events.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-muted">Triggered alerts will appear here.</p>
         ) : (
-          <table className="w-full text-[12px]">
-            <thead className="sticky top-0 bg-surface text-left text-[10px] tracking-widest text-subtle uppercase">
+          <table className="w-full min-w-[720px] text-[12px]">
+            <thead className="sticky top-0 bg-surface text-left text-[11px] font-medium text-subtle">
               <tr>
                 <th className="px-4 py-1.5 font-semibold">Time</th>
                 <th className="px-2 py-1.5 font-semibold">Alert</th>
@@ -39,11 +39,11 @@ export function AlertEventsLog() {
             </thead>
             <tbody>
               {events.map((e) => (
-                <tr key={e.id} className="border-t border-border transition-colors hover:bg-surface-2/50">
+                <tr key={e.id} className="border-t border-border/60 transition-colors hover:bg-surface-2/60">
                   <td className="tabular px-4 py-2 whitespace-nowrap text-muted">{new Date(e.createdAt).toLocaleString()}</td>
                   <td className="px-2 py-2 font-medium">{e.alertName}</td>
                   <td className="px-2 py-2">
-                    <button onClick={() => setSymbol(e.symbol)} className="hover:text-accent">
+                    <button onClick={() => setSymbol(e.symbol)} data-dense className="font-medium transition-colors hover:text-accent">
                       {displaySymbol(e.symbol)}
                     </button>
                   </td>

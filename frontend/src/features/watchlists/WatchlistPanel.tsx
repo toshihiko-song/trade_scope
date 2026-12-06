@@ -51,7 +51,7 @@ export function WatchlistPanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-1 px-3 pt-3 pb-2">
+      <div className="flex items-center gap-1 px-2 pt-2.5 pb-2 sm:px-3">
         <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           {lists?.map((l) => (
             <button
@@ -63,7 +63,7 @@ export function WatchlistPanel() {
               )}
             >
               {l.id === active?.id && (
-                <motion.span layoutId="wl-tab" className="absolute inset-0 rounded-md bg-surface-2 ring-1 ring-border" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
+                <motion.span layoutId="wl-tab" className="absolute inset-0 rounded-sm border border-border bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
               )}
               <span className="relative">{l.name}</span>
             </button>
@@ -97,16 +97,16 @@ export function WatchlistPanel() {
         )}
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-border px-4 pb-2 text-[10px] font-semibold tracking-widest text-subtle uppercase">
+      <div className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-border px-3 pb-2 text-[11px] font-medium text-subtle sm:px-4">
         <span>Symbol</span>
-        <span className="w-24 text-right">Last</span>
-        <span className="w-16 text-right">Chg%</span>
+        <span className="w-[86px] text-right">Last</span>
+        <span className="w-[58px] text-right">Chg%</span>
       </div>
 
       {isLoading ? (
-        <div className="space-y-2 p-3">
+        <div className="space-y-1.5 p-2 sm:p-3">
           {Array.from({ length: 8 }, (_, i) => (
-            <Skeleton key={i} className="h-10" />
+            <Skeleton key={i} className="h-11" />
           ))}
         </div>
       ) : active ? (
@@ -114,14 +114,14 @@ export function WatchlistPanel() {
       ) : null}
 
       <Dialog open={Boolean(dialog)} onOpenChange={(o) => !o && setDialog(null)}>
-        <DialogContent title={dialog?.mode === 'create' ? 'New watchlist' : 'Rename watchlist'} className="w-[min(400px,calc(100vw-2rem))]">
+        <DialogContent title={dialog?.mode === 'create' ? 'New watchlist' : 'Rename watchlist'} className="sm:w-[min(400px,calc(100vw-2rem))]">
           <form
             onSubmit={(e) => {
               e.preventDefault()
               submit()
             }}
           >
-            <div className="px-6 py-5">
+            <div className="px-5 py-4 sm:px-6 sm:py-5">
               <Input autoFocus value={dialog?.name ?? ''} onChange={(e) => setDialog((d) => (d ? { ...d, name: e.target.value } : d))} placeholder="e.g. Breakouts" />
             </div>
             <DialogFooter>
@@ -149,7 +149,7 @@ function WatchlistBody({ listId, items }: { listId: number; items: WatchlistItem
   if (!items.length) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-surface-2">
+        <div className="flex size-11 items-center justify-center rounded-md border border-border bg-surface-2">
           <Plus className="size-5 text-muted" />
         </div>
         <p className="text-sm text-muted">This list is empty</p>
@@ -192,7 +192,7 @@ function SortableRow({ item, quote, onRemove }: { item: WatchlistItem; quote?: Q
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 10 : undefined, height: ROW_HEIGHT }}
-      className={cn('relative animate-in fade-in slide-in-from-top-1 duration-300', isDragging && 'rounded-lg bg-elevated shadow-2xl ring-1 ring-accent/30')}
+      className={cn('relative', isDragging && 'rounded-sm bg-elevated shadow-float ring-1 ring-accent/40')}
     >
       <Row
         symbol={item.symbol}
@@ -240,11 +240,11 @@ const Row = memo(function Row({ symbol, quote, onRemove, handle }: { symbol: str
       onClick={() => setSymbol(symbol)}
       onKeyDown={(e) => e.key === 'Enter' && setSymbol(symbol)}
       className={cn(
-        'group relative mx-1.5 grid h-full cursor-pointer grid-cols-[1fr_auto_auto] items-center gap-3 rounded-lg pr-2.5 pl-2 transition-colors',
-        current ? 'bg-accent/[0.08]' : 'hover:bg-surface-2/70',
+        'group relative mx-1.5 grid h-full cursor-pointer grid-cols-[1fr_auto_auto] items-center gap-3 rounded-sm pr-2.5 pl-2 transition-colors duration-150',
+        current ? 'bg-accent/[0.09]' : 'hover:bg-surface-2',
       )}
     >
-      {current && <motion.span layoutId="wl-current" className="absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-full accent-gradient" />}
+      {current && <motion.span layoutId="wl-current" className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-full bg-accent" />}
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="-mr-1 flex w-3 cursor-grab text-subtle opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing">{handle}</span>
         <SymbolAvatar symbol={symbol} size="sm" />
@@ -256,17 +256,17 @@ const Row = memo(function Row({ symbol, quote, onRemove, handle }: { symbol: str
       <span
         key={flash.key}
         className={cn(
-          'tabular w-24 rounded px-1 text-right text-[13px]',
+          'tabular w-[86px] rounded-sm px-1 text-right text-[13px]',
           flash.dir > 0 && 'animate-flash-up',
           flash.dir < 0 && 'animate-flash-down',
         )}
       >
         {quote ? formatPrice(quote.last) : <span className="skeleton ml-auto inline-block h-3 w-14 rounded" />}
       </span>
-      <div className="relative flex w-16 justify-end">
+      <div className="relative flex w-[58px] justify-end">
         <span
           className={cn(
-            'tabular rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-opacity group-hover:opacity-0',
+            'tabular rounded-sm px-1.5 py-0.5 text-[11.5px] font-medium transition-opacity group-hover:opacity-0',
             pct === null ? 'text-subtle' : pct >= 0 ? 'bg-up/12 text-up' : 'bg-down/12 text-down',
           )}
         >
@@ -278,7 +278,8 @@ const Row = memo(function Row({ symbol, quote, onRemove, handle }: { symbol: str
             onRemove()
           }}
           aria-label={`Remove ${symbol}`}
-          className="absolute inset-y-0 right-0 flex items-center rounded-md px-1.5 text-subtle opacity-0 transition hover:text-down group-hover:opacity-100"
+          data-dense
+          className="absolute inset-y-0 right-0 flex items-center rounded-sm px-1.5 text-subtle opacity-0 transition-opacity hover:text-down group-hover:opacity-100 focus-visible:opacity-100"
         >
           <X className="size-3.5" />
         </button>

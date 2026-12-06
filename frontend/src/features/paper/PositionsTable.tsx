@@ -24,7 +24,7 @@ export function PositionsTable({ positions }: { positions: LivePosition[] }) {
   return (
     <div className="h-full min-h-0 overflow-auto">
       <div className="min-w-[1050px]">
-        <div className={cn(POS_COLS, 'sticky top-0 z-10 border-b border-border bg-surface px-4 py-2 text-[10px] font-semibold tracking-wider text-subtle uppercase')}>
+        <div className={cn(POS_COLS, 'sticky top-0 z-10 border-b border-border bg-surface px-4 py-2 text-[11px] font-medium text-subtle')}>
           <span>Symbol</span>
           <span className="text-right">Size</span>
           <span className="text-right">Entry</span>
@@ -71,7 +71,10 @@ function PositionRow({ p }: { p: LivePosition }) {
         <span className="block text-[10px] opacity-75">{formatPercent(p.roe)} ROE</span>
       </span>
       <BracketEditor position={p}>
-        <button className="group flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-left text-[11px] ring-1 ring-border hover:bg-surface-2 hover:ring-border-strong" title="Edit stop loss and take profit">
+        <button
+          className="step group flex min-w-0 items-center gap-2 rounded-sm border border-border px-1.5 py-1 text-left text-[11px] hover:border-border-strong hover:bg-surface-2"
+          title="Edit stop loss and take profit"
+        >
           <span className="tabular min-w-0 font-mono">
             <span className={cn('block truncate', p.stopLoss === null ? 'text-subtle' : 'text-down')}>SL {p.stopLoss === null ? '—' : formatPrice(p.stopLoss, precision)}</span>
             <span className={cn('block truncate', p.takeProfit === null ? 'text-subtle' : 'text-up')}>TP {p.takeProfit === null ? '—' : formatPrice(p.takeProfit, precision)}</span>
@@ -101,7 +104,7 @@ export function OrdersTable({ orders }: { orders: PaperOrder[] }) {
   return (
     <div className="h-full min-h-0 overflow-auto">
       <div className="min-w-[900px]">
-        <div className={cn(ORD_COLS, 'sticky top-0 z-10 border-b border-border bg-surface px-4 py-2 text-[10px] font-semibold tracking-wider text-subtle uppercase')}>
+        <div className={cn(ORD_COLS, 'sticky top-0 z-10 border-b border-border bg-surface px-4 py-2 text-[11px] font-medium text-subtle')}>
           <span>Placed</span>
           <span>Symbol</span>
           <span>Type</span>
@@ -146,18 +149,18 @@ export function SymbolCell({ symbol, side, leverage, mode }: { symbol: string; s
     <span className="flex min-w-0 items-center gap-2">
       <span className={cn('h-7 w-0.5 shrink-0 rounded-full', side === 'long' ? 'bg-up' : 'bg-down')} />
       <span className="min-w-0">
-        <button onClick={() => setSymbol(symbol)} className="block truncate font-medium hover:text-accent" title="Open chart">
+        <button onClick={() => setSymbol(symbol)} data-dense className="block truncate font-medium transition-colors hover:text-accent" title="Open chart">
           {displaySymbol(symbol)}
         </button>
-        <span className={cn('text-[10px] font-semibold uppercase', side === 'long' ? 'text-up' : 'text-down')}>
+        <span className={cn('text-[10.5px] font-semibold capitalize', side === 'long' ? 'text-up' : 'text-down')}>
           {side} {leverage}×
         </span>
-        {mode && <span className="ml-1.5 rounded bg-surface-2 px-1 py-px text-[9px] font-semibold tracking-wide text-muted uppercase">{mode === 'cross' ? 'Cross' : 'Iso'}</span>}
+        {mode && <span className="ml-1.5 rounded-sm border border-border bg-surface-2 px-1 py-px text-[10px] font-medium text-muted">{mode === 'cross' ? 'Cross' : 'Iso'}</span>}
       </span>
     </span>
   )
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="p-8 text-center text-[12px] text-muted">{children}</p>
+  return <p className="p-8 text-center text-[12.5px] text-muted">{children}</p>
 }

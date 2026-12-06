@@ -36,7 +36,7 @@ export function TradesTable({ trades, precision }: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className={cn(COLS, 'shrink-0 border-b border-border px-4 py-2 text-[10px] font-semibold tracking-wider text-subtle uppercase')}>
+      <div className={cn(COLS, 'shrink-0 border-b border-border px-4 py-2 text-[11px] font-medium text-subtle')}>
         <button className="flex items-center gap-1 hover:text-foreground" onClick={() => setNewestFirst((v) => !v)} aria-label="Reverse order">
           # <ArrowDownUp className="size-3" />
         </button>
@@ -64,7 +64,7 @@ export function TradesTable({ trades, precision }: Props) {
               >
                 <span className="tabular font-mono text-subtle">{t.number}</span>
                 <span>
-                  <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase', long ? 'bg-up/12 text-up' : 'bg-down/12 text-down')}>
+                  <span className={cn('rounded-sm px-1.5 py-0.5 text-[10.5px] font-semibold', long ? 'bg-up/12 text-up' : 'bg-down/12 text-down')}>
                     {long ? 'Long' : 'Short'}
                   </span>
                 </span>

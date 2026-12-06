@@ -47,32 +47,32 @@ export default function StrategyTester() {
   const result = q.data
   const stale = q.isFetching && q.isPlaceholderData
 
-  if (scriptsLoading) return <div className="skeleton m-4 h-[calc(100%-2rem)] rounded-lg" />
+  if (scriptsLoading) return <div className="skeleton m-4 h-[calc(100%-2rem)] rounded-md" />
   if (!selected) return <NoStrategies />
 
   return (
     <div className="@container flex h-full min-h-0 flex-col">
       {/* Controls */}
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2">
+      <div className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-2 py-2 sm:flex-wrap sm:overflow-visible sm:px-3">
         <Select
-          className="h-8 w-56 text-[12px]"
+          className="h-8 w-44 shrink-0 text-[12px] sm:w-56"
           value={String(selected.id)}
           onValueChange={(v) => setScript(Number(v))}
           options={strategies.map((s) => ({ value: String(s.id), label: s.name }))}
         />
-        <span className="flex h-8 items-center gap-1.5 rounded-md bg-surface-2/60 px-2.5 text-[12px] text-muted">
+        <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-surface-2/60 px-2.5 text-[12px] whitespace-nowrap text-muted">
           <span className="font-medium text-foreground">{displaySymbol(symbol)}</span>·<span>{TF_LABEL[timeframe as Timeframe] ?? timeframe}</span>
         </span>
-        <div className="flex h-8 items-center rounded-md bg-surface-2/60 p-0.5" role="radiogroup" aria-label="Backtest range">
+        <div className="flex h-8 shrink-0 items-center rounded-md bg-surface-2/60 p-0.5" role="radiogroup" aria-label="Backtest range">
           {(Object.keys(RANGE_DAYS) as RangeKey[]).map((r) => (
             <button
               key={r}
               role="radio"
               aria-checked={range === r}
               onClick={() => setRange(r)}
-              className={cn('relative h-7 rounded px-2 text-[11px] font-medium transition-colors', range === r ? 'text-foreground' : 'text-muted hover:text-foreground')}
+              className={cn('relative h-7 rounded-sm px-2 text-[11px] font-medium transition-colors', range === r ? 'text-foreground' : 'text-muted hover:text-foreground')}
             >
-              {range === r && <motion.span layoutId="tester-range" className="absolute inset-0 rounded bg-elevated shadow-sm ring-1 ring-border" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+              {range === r && <motion.span layoutId="tester-range" className="absolute inset-0 rounded-sm border border-border-strong bg-elevated" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
               <span className="relative">{r === 'MAX' ? 'Max' : r}</span>
             </button>
           ))}
@@ -132,14 +132,17 @@ function Results({ result, tab, setTab, symbol }: { result: BacktestResult; tab:
   ]
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-1 px-3 pt-2">
+      <div className="no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto px-2 pt-2 sm:px-3">
         {tabs.map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={cn('relative h-7 rounded-md px-2.5 text-[12px] font-medium transition-colors', tab === id ? 'text-foreground' : 'text-muted hover:text-foreground')}
+            className={cn(
+              'relative h-7 shrink-0 rounded-sm px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150',
+              tab === id ? 'text-foreground' : 'text-muted hover:text-foreground',
+            )}
           >
-            {tab === id && <motion.span layoutId="tester-tab" className="absolute inset-0 rounded-md bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+            {tab === id && <motion.span layoutId="tester-tab" className="absolute inset-0 rounded-sm bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
             <span className="relative">{label}</span>
           </button>
         ))}
@@ -152,7 +155,7 @@ function Results({ result, tab, setTab, symbol }: { result: BacktestResult; tab:
           </Tooltip>
         )}
         {s.startTime !== null && s.endTime !== null && (
-          <span className="tabular ml-2 text-[11px] text-subtle">
+          <span className="tabular ml-2 hidden text-[11px] whitespace-nowrap text-subtle @min-[760px]:inline">
             {dateFmt.format(s.startTime)} → {dateFmt.format(s.endTime)} · {s.bars.toLocaleString()} bars
           </span>
         )}
@@ -167,8 +170,8 @@ function Results({ result, tab, setTab, symbol }: { result: BacktestResult; tab:
           className="min-h-0 flex-1"
         >
           {tab === 'overview' && (
-            <div className="flex h-full min-h-0 flex-col gap-2 p-3 pt-2">
-              <div className="grid shrink-0 grid-cols-4 gap-2 @min-[1150px]:grid-cols-8">
+            <div className="flex h-full min-h-0 flex-col gap-2 p-2 pt-2 sm:p-3">
+              <div className="grid shrink-0 grid-cols-2 gap-2 @min-[560px]:grid-cols-4 @min-[1150px]:grid-cols-8">
                 <Kpi label="Net profit" tone={tone(s.all.netProfit)} sub={formatPercent(s.all.netProfitPercent)}>
                   <NumberFlow value={s.all.netProfit} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' }} />
                 </Kpi>
@@ -194,7 +197,7 @@ function Results({ result, tab, setTab, symbol }: { result: BacktestResult; tab:
                   {formatPercent(s.buyHoldReturnPercent)}
                 </Kpi>
               </div>
-              <div className="panel min-h-[150px] min-w-0 flex-1 rounded-xl bg-surface-2/30 p-2">
+              <div className="min-h-[150px] min-w-0 flex-1 rounded-md border border-border bg-surface-2/30 p-2">
                 {result.equity.length > 1 ? (
                   <EquityChart data={result.equity} initial={result.settings.initialCapital} syncId={syncId} />
                 ) : (
@@ -213,8 +216,8 @@ function Results({ result, tab, setTab, symbol }: { result: BacktestResult; tab:
 
 function Kpi({ label, sub, tone: toneClass, children }: { label: string; sub?: string; tone?: string; children: ReactNode }) {
   return (
-    <div className="panel min-w-0 rounded-lg bg-surface-2/40 px-3 py-1.5">
-      <p className="truncate text-[10px] font-medium tracking-wider text-subtle uppercase">{label}</p>
+    <div className="min-w-0 rounded-md border border-border bg-surface-2/40 px-3 py-1.5">
+      <p className="truncate text-[11px] font-medium text-subtle">{label}</p>
       <p className={cn('tabular truncate font-mono text-[15px] font-semibold', toneClass ?? 'text-foreground')}>{children}</p>
       {sub && <p className="tabular truncate text-[10px] text-muted">{sub}</p>}
     </div>
@@ -224,12 +227,12 @@ function Kpi({ label, sub, tone: toneClass, children }: { label: string; sub?: s
 function Loading() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-      <div className="flex items-end gap-1.5">
+      <div className="flex h-6 items-end gap-1.5">
         {[0, 1, 2, 3, 4].map((i) => (
           <motion.span
             key={i}
-            className="w-1.5 rounded-full accent-gradient"
-            animate={{ height: [8, 24, 8] }}
+            className="h-6 w-1.5 origin-bottom rounded-full bg-accent/80"
+            animate={{ scaleY: [0.3, 1, 0.3] }}
             transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.12, ease: 'easeInOut' }}
           />
         ))}
@@ -244,7 +247,7 @@ function ErrorState({ error }: { error: Error }) {
   const pine = error instanceof ScriptRunError ? error.error : null
   return (
     <div className="flex h-full items-center justify-center p-6">
-      <div className="max-w-md rounded-xl border border-down/25 bg-down/8 p-4 text-[12px]">
+      <div className="max-w-md rounded-md border border-down/30 bg-down/10 p-4 text-[12px]">
         <p className="flex items-center gap-1.5 font-medium text-down">
           <AlertTriangle className="size-4" /> {pine ? `Script error${pine.line ? ` on line ${pine.line}` : ''}` : 'Backtest failed'}
         </p>
@@ -258,7 +261,7 @@ function NoStrategies() {
   return (
     <div className="flex h-full items-center justify-center p-6">
       <div className="max-w-md text-center">
-        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-xl bg-accent/12 text-accent">
+        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-md border border-accent/30 bg-accent/10 text-accent">
           <FlaskConical className="size-5" />
         </span>
         <p className="font-medium">No strategy scripts yet</p>

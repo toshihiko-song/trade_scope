@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useLayoutEffect } from 'react
 import { toast } from 'sonner'
 
 import { isStrategySource, useTester } from '@/features/backtest/store'
+import { MONO_FONT } from '@/features/chart/theme'
 import { monaco, PINE, setupPineLanguage } from '@/features/scripts/monaco'
 import { runScript, ScriptRunError, useDeleteScript, useSaveScript, useScripts } from '@/features/scripts/api'
 import { useWorkspace } from '@/features/workspace/store'
@@ -23,10 +24,10 @@ slowLen = input.int(21, "Slow length", minval=1)
 fast = ta.ema(close, fastLen)
 slow = ta.ema(close, slowLen)
 
-plot(fast, "Fast", color=#7c6cff, linewidth=2)
-plot(slow, "Slow", color=#3dd9b3, linewidth=2)
-plotshape(ta.crossover(fast, slow), "Bull cross", shape.triangleup, location.belowbar, color=#3dd9b3)
-plotshape(ta.crossunder(fast, slow), "Bear cross", shape.triangledown, location.abovebar, color=#ff6b6b)
+plot(fast, "Fast", color=#5ab9fc, linewidth=2)
+plot(slow, "Slow", color=#3ddc9a, linewidth=2)
+plotshape(ta.crossover(fast, slow), "Bull cross", shape.triangleup, location.belowbar, color=#3ddc9a)
+plotshape(ta.crossunder(fast, slow), "Bear cross", shape.triangledown, location.abovebar, color=#ff6d72)
 
 alertcondition(ta.crossover(fast, slow), "Bullish cross", "{{ticker}} fast EMA crossed above slow EMA")
 alertcondition(ta.crossunder(fast, slow), "Bearish cross", "{{ticker}} fast EMA crossed below slow EMA")
@@ -163,11 +164,11 @@ export default function ScriptEditor() {
   return (
     <div className="flex h-full min-h-0">
       {/* Library */}
-      <aside className="flex w-56 shrink-0 flex-col border-r border-border">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-border lg:flex">
         <div className="flex items-center justify-between px-3 py-2">
-          <span className="text-[10px] font-semibold tracking-widest text-subtle uppercase">Library</span>
+          <span className="text-[11px] font-medium text-subtle">Library</span>
           <Tooltip content="New script">
-            <button onClick={() => openEditor(null)} className="rounded-md p-1 text-muted transition-colors hover:bg-surface-2 hover:text-foreground">
+            <button onClick={() => openEditor(null)} className="step rounded-sm p-1.5 text-muted hover:bg-surface-2 hover:text-foreground">
               <FilePlus2 className="size-3.5" />
             </button>
           </Tooltip>
@@ -180,16 +181,16 @@ export default function ScriptEditor() {
 
       {/* Editor */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-border px-2 py-1.5 sm:px-3">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={current?.preset}
-            className="h-7 min-w-0 flex-1 rounded-md bg-transparent px-2 text-[13px] font-medium outline-none hover:bg-surface-2/60 focus:bg-surface-2/60 disabled:opacity-70"
+            className="h-8 min-w-24 flex-1 rounded-sm bg-transparent px-2 text-[13px] font-medium outline-none hover:bg-surface-2/60 focus:bg-surface-2/60 disabled:opacity-70"
           />
           {current?.preset && <Badge tone="accent">built-in · read-only</Badge>}
           {dirty && !current?.preset && <span className="size-1.5 rounded-full bg-accent" title="Unsaved changes" />}
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <Tooltip content="Compile and run on the current chart" shortcut="⇧⌘↵">
               <Button size="sm" variant="ghost" onClick={() => void check()} disabled={status.kind === 'running'}>
                 {status.kind === 'running' ? <Loader2 className="animate-spin" /> : <Play />} Run
@@ -246,7 +247,7 @@ export default function ScriptEditor() {
             loading={<Loader2 className="size-5 animate-spin text-muted" />}
             options={{
               readOnly: current?.preset,
-              fontFamily: '"Geist Mono Variable", ui-monospace, monospace',
+              fontFamily: MONO_FONT,
               fontSize: 13,
               lineHeight: 21,
               fontLigatures: true,
@@ -276,19 +277,20 @@ function LibraryGroup({ label, items, activeId, empty }: { label: string; items:
   const openEditor = useWorkspace((s) => s.openEditor)
   return (
     <div className="mb-2">
-      <div className="px-2 pt-2 pb-1 text-[10px] text-subtle">{label}</div>
+      <div className="px-2 pt-2 pb-1 text-[11px] font-medium text-subtle">{label}</div>
       {items.length === 0 && empty && <div className="px-2 py-1 text-[11px] text-subtle italic">{empty}</div>}
       {items.map((s) => (
         <button
           key={s.id}
           onClick={() => openEditor(s.id)}
+          data-dense
           className={cn(
-            'relative flex w-full items-center rounded-md px-2 py-1.5 text-left text-[12px] transition-colors',
+            'relative flex w-full items-center rounded-sm px-2 py-1.5 text-left text-[12px] transition-colors duration-150',
             s.id === activeId ? 'text-foreground' : 'text-muted hover:bg-surface-2/60 hover:text-foreground',
           )}
         >
           {s.id === activeId && (
-            <motion.span layoutId="script-active" className="absolute inset-0 rounded-md bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+            <motion.span layoutId="script-active" className="absolute inset-0 rounded-sm bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
           )}
           <span className="relative truncate">{s.name}</span>
         </button>
@@ -299,7 +301,7 @@ function LibraryGroup({ label, items, activeId, empty }: { label: string; items:
 
 function StatusBar({ status }: { status: Status }) {
   return (
-    <div className="flex h-8 items-center gap-3 border-t border-border px-3 text-[11px]">
+    <div className="flex h-8 items-center gap-3 border-t border-border px-2 text-[11px] sm:px-3">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={status.kind}
@@ -342,7 +344,7 @@ function StatusBar({ status }: { status: Status }) {
           )}
         </motion.div>
       </AnimatePresence>
-      <span className="hidden items-center gap-1 text-subtle lg:flex">
+      <span className="ml-auto hidden items-center gap-1 text-subtle lg:flex">
         <Kbd>⌘S</Kbd> save <Kbd>⌘↵</Kbd> add to chart
       </span>
     </div>

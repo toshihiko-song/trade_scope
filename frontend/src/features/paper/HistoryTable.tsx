@@ -52,7 +52,7 @@ export function HistoryTable({ trades, symbolFilter = true, onOpen }: Props) {
   const virtual = useVirtualizer({ count: rows.length, getScrollElement: () => scrollRef.current, estimateSize: () => 44, overscan: 12 })
 
   const SortHead = ({ k, children, right }: { k: Sort; children: React.ReactNode; right?: boolean }) => (
-    <button onClick={() => setSort(k)} className={cn('flex items-center gap-0.5 uppercase hover:text-foreground', right && 'justify-end', sort === k && 'text-foreground')}>
+    <button onClick={() => setSort(k)} className={cn('flex items-center gap-0.5 hover:text-foreground', right && 'justify-end', sort === k && 'text-foreground')}>
       {children}
       {sort === k && <ArrowDown className="size-3" />}
     </button>
@@ -60,7 +60,7 @@ export function HistoryTable({ trades, symbolFilter = true, onOpen }: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 py-1.5">
+      <div className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto px-3 py-2 sm:flex-wrap sm:overflow-visible sm:px-4">
         <Toggle
           value={outcome}
           onChange={setOutcome}
@@ -80,7 +80,7 @@ export function HistoryTable({ trades, symbolFilter = true, onOpen }: Props) {
             ]}
           />
         )}
-        <span className="text-[11px] text-subtle">
+        <span className="shrink-0 whitespace-nowrap text-[11px] text-subtle">
           {rows.length} shown · <span className={tone(rows.reduce((s, t) => s + t.netPnl, 0))}>{formatMoney(rows.reduce((s, t) => s + t.netPnl, 0), true)}</span>
         </span>
         <div className="flex-1" />
@@ -93,7 +93,7 @@ export function HistoryTable({ trades, symbolFilter = true, onOpen }: Props) {
       ) : (
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
           <div className="min-w-[1150px]">
-            <div className={cn(COLS, 'sticky top-0 z-10 border-y border-border bg-surface px-4 py-2 text-[10px] font-semibold tracking-wider text-subtle uppercase')}>
+            <div className={cn(COLS, 'sticky top-0 z-10 border-y border-border bg-surface px-4 py-2 text-[11px] font-medium text-subtle')}>
               <SortHead k="time">Closed</SortHead>
               <span>Symbol</span>
               <span className="text-right">Qty</span>
@@ -141,7 +141,7 @@ export function HistoryTable({ trades, symbolFilter = true, onOpen }: Props) {
                       <span className="block text-[10px] opacity-75">{formatPercent(roe(t))} ROE</span>
                     </span>
                     <span>
-                      <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-semibold', REASON[t.reason]?.cls)}>{REASON[t.reason]?.label ?? t.reason}</span>
+                      <span className={cn('rounded-sm px-1.5 py-0.5 text-[10.5px] font-medium', REASON[t.reason]?.cls)}>{REASON[t.reason]?.label ?? t.reason}</span>
                     </span>
                     <span className="tabular text-right text-[11px] text-muted">{formatDuration(holdSeconds(t))}</span>
                     <NoteCell trade={t} />
@@ -200,9 +200,9 @@ function NoteCell({ trade }: { trade: PaperTrade }) {
 
 function Toggle<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
   return (
-    <div className="flex h-7 items-center rounded-md bg-surface-2/60 p-0.5 text-[11px]">
+    <div className="flex h-7 shrink-0 items-center rounded-md bg-surface-2/60 p-0.5 text-[11px]">
       {options.map(([v, label]) => (
-        <button key={v} onClick={() => onChange(v)} className={cn('h-6 rounded px-2 font-medium', value === v ? 'bg-elevated text-foreground shadow-sm' : 'text-muted hover:text-foreground')}>
+        <button key={v} onClick={() => onChange(v)} className={cn('h-6 rounded-sm px-2 font-medium', value === v ? 'border border-border-strong bg-elevated text-foreground' : 'text-muted hover:text-foreground')}>
           {label}
         </button>
       ))}

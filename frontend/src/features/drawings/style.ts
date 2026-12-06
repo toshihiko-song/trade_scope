@@ -5,8 +5,8 @@ import type { DrawingStyle, LineDash } from '@/features/workspace/store'
 
 /** Swatches offered in the style bar. */
 export const DRAWING_COLORS = [
-  '#8b7cff', '#60a5fa', '#22d3ee', '#3dd6c0', '#a3e635', '#facc15',
-  '#fb923c', '#ff7a8a', '#e879f9', '#f4f4f5', '#9ca3af', '#18181b',
+  '#5ab9fc', '#2f7fe8', '#22d3ee', '#3ddc9a', '#a3e635', '#f5c14c',
+  '#fb923c', '#ff6d72', '#f472a0', '#f4f6fa', '#949eae', '#0a0d14',
 ]
 
 export const LINE_WIDTHS = [1, 1.5, 2.5, 4]
@@ -29,7 +29,7 @@ export function contrastText(hex: string): string {
   if (!m) return '#ffffff'
   const n = parseInt(m[1], 16)
   const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
-  return lum > 0.6 ? '#111318' : '#ffffff'
+  return lum > 0.6 ? '#0a0d14' : '#ffffff'
 }
 
 /** Overlay styles for a drawing. A null color leaves the theme's colors in place. */

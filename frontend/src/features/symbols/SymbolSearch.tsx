@@ -89,7 +89,7 @@ export function SymbolSearch() {
 
   return (
     <Dialog open={open} onOpenChange={setSearchOpen}>
-      <DialogContent title="Search" hideClose className="top-[18%] w-[min(640px,calc(100vw-2rem))] translate-y-0 p-0 [&>div:first-child]:hidden">
+      <DialogContent title="Search" hideClose className="sm:top-[18%] sm:w-[min(640px,calc(100vw-2rem))] sm:translate-y-0 p-0 [&>div:first-child]:hidden">
         <Command shouldFilter={false} loop className="flex flex-col">
           <div className="flex items-center gap-3 border-b border-border px-4">
             {isFetching ? <Loader2 className="size-4 animate-spin text-accent" /> : <Search className="size-4 text-subtle" />}
@@ -98,11 +98,11 @@ export function SymbolSearch() {
               value={query}
               onValueChange={setQuery}
               placeholder="Search symbols — BTC, AAPL, JFC, binance:eth…"
-              className="h-14 flex-1 bg-transparent text-[15px] outline-none placeholder:text-subtle"
+              className="h-14 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-subtle"
             />
-            <Kbd>Esc</Kbd>
+            <Kbd className="hidden sm:inline-flex">Esc</Kbd>
           </div>
-          <Command.List className="max-h-[min(460px,60vh)] overflow-y-auto p-2">
+          <Command.List className="max-h-[min(460px,60dvh)] overflow-y-auto overscroll-contain p-2">
             {query.trim() === '' ? (
               <>
                 {recent.length > 0 && (
@@ -138,7 +138,7 @@ export function SymbolSearch() {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                               <span className="font-medium">{displaySymbol(r.symbol)}</span>
-                              <Badge tone={r.kind === 'perp' ? 'accent' : 'neutral'}>{r.kind}</Badge>
+                              <Badge tone={r.kind === 'perp' ? 'accent' : 'neutral'} className="capitalize">{r.kind}</Badge>
                             </div>
                             <div className="truncate text-[11px] text-subtle">{r.name}</div>
                           </div>
@@ -150,7 +150,7 @@ export function SymbolSearch() {
                                   e.stopPropagation()
                                   add.mutate({ id: activeList.id, symbol: r.symbol })
                                 }}
-                                className="rounded-md p-1 text-subtle transition-colors hover:bg-elevated hover:text-foreground"
+                                className="step rounded-sm p-1.5 text-subtle hover:bg-elevated hover:text-foreground"
                                 aria-label={`Add ${r.symbol} to watchlist`}
                               >
                                 <Plus className="size-4" />
@@ -165,7 +165,7 @@ export function SymbolSearch() {
               </>
             )}
           </Command.List>
-          <div className="flex items-center gap-4 border-t border-border px-4 py-2.5 text-[11px] text-subtle">
+          <div className="hidden items-center gap-4 border-t border-border px-4 py-2.5 text-[11px] text-subtle sm:flex">
             <span className="flex items-center gap-1">
               <Kbd>↵</Kbd> open chart
             </span>
@@ -181,13 +181,13 @@ export function SymbolSearch() {
 }
 
 const itemClass =
-  'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors data-[selected=true]:bg-surface-2 [&_svg]:shrink-0'
+  'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-[13.5px] transition-colors duration-100 data-[selected=true]:bg-surface-2 [&_svg]:shrink-0'
 
 function Group({ heading, children }: { heading: string; children: React.ReactNode }) {
   return (
     <Command.Group
       heading={heading}
-      className="mb-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-subtle [&_[cmdk-group-heading]]:uppercase"
+      className="mb-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-subtle"
     >
       {children}
     </Command.Group>

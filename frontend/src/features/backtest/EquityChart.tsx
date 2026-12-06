@@ -2,7 +2,7 @@
 import { useId, useMemo } from 'react'
 import { Area, AreaChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-import { PALETTE } from '@/features/chart/theme'
+import { MONO_FONT, PALETTE } from '@/features/chart/theme'
 import { useWorkspace } from '@/features/workspace/store'
 import { formatCompact } from '@/shared/lib/format'
 
@@ -53,7 +53,7 @@ export function EquityChart({ data, initial, syncId }: Props) {
               orientation="right"
               domain={domain}
               tickFormatter={(v: number) => formatCompact(v)}
-              tick={{ fill: c.text, fontSize: 10, fontFamily: 'Geist Mono Variable, monospace' }}
+              tick={{ fill: c.text, fontSize: 10, fontFamily: MONO_FONT }}
               axisLine={false}
               tickLine={false}
               width={52}
@@ -87,7 +87,7 @@ export function EquityChart({ data, initial, syncId }: Props) {
             <YAxis
               orientation="right"
               tickFormatter={(v: number) => `${v.toFixed(0)}%`}
-              tick={{ fill: c.text, fontSize: 10, fontFamily: 'Geist Mono Variable, monospace' }}
+              tick={{ fill: c.text, fontSize: 10, fontFamily: MONO_FONT }}
               axisLine={false}
               tickLine={false}
               width={52}
@@ -112,7 +112,7 @@ function EquityTooltip({ active, payload, initial }: TooltipProps) {
   const p = active ? payload?.[0]?.payload : undefined
   if (!p) return null
   return (
-    <div className="panel rounded-lg bg-elevated/95 px-3 py-2 text-[11px] shadow-xl backdrop-blur">
+    <div className="float rounded-md px-3 py-2 text-[11px]">
       <p className="mb-1 text-subtle">{fullFmt.format(p.time)}</p>
       <Row label="Equity" value={formatMoney(p.equity)} sub={formatPercent((p.equity / initial - 1) * 100)} positive={p.equity >= initial} />
       {p.buyHold !== null && <Row label="Buy & hold" value={formatMoney(p.buyHold)} sub={formatPercent((p.buyHold / initial - 1) * 100)} muted />}

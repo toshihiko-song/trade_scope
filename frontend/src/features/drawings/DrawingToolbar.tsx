@@ -34,7 +34,14 @@ export function DrawingToolbar({ onClear }: Props) {
       initial={{ opacity: 0, x: -12 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: 'spring', stiffness: 380, damping: 32, delay: 0.1 }}
-      className="panel absolute top-3 left-3 z-10 flex flex-col items-center gap-0.5 rounded-xl p-1"
+      aria-label="Drawing tools"
+      // A rail down the left on a desktop; on a phone the same tools scroll along the foot of
+      // the chart, where a thumb reaches them.
+      className={cn(
+        'float no-scrollbar absolute z-10 flex items-center gap-0.5 rounded-md p-1',
+        'inset-x-2 bottom-2 overflow-x-auto',
+        'md:inset-x-auto md:top-2 md:bottom-auto md:left-2 md:flex-col md:overflow-visible',
+      )}
     >
       <ToolButton label="Cursor" shortcut="Esc" active={!active} onClick={() => setTool(null)}>
         <MousePointer2 />
@@ -52,7 +59,7 @@ export function DrawingToolbar({ onClear }: Props) {
           )
         }
         return (
-          <div key={group.id} className="group/tool relative">
+          <div key={group.id} className="group/tool relative shrink-0">
             <ToolButton label={current.label} active={groupActive} onClick={() => pick(group, current.name)}>
               <Icon />
             </ToolButton>
@@ -60,19 +67,20 @@ export function DrawingToolbar({ onClear }: Props) {
               <PopoverTrigger asChild>
                 <button
                   aria-label={`${group.label} tools`}
-                  className="absolute right-0 bottom-0 flex size-3 items-center justify-center rounded-sm text-subtle opacity-60 transition hover:text-foreground hover:opacity-100"
+                  data-dense
+                  className="absolute right-0 bottom-0 flex size-3 items-center justify-center rounded-sm text-subtle opacity-70 transition-opacity after:absolute after:-inset-2 after:content-[''] hover:text-foreground hover:opacity-100"
                 >
                   <ChevronRight className="size-2.5" />
                 </button>
               </PopoverTrigger>
               <PopoverContent side="right" align="start" className="w-52 p-1">
-                <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-subtle uppercase">{group.label}</p>
+                <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-subtle">{group.label}</p>
                 {group.tools.map((t) => (
                   <button
                     key={t.name}
                     onClick={() => pick(group, t.name)}
                     className={cn(
-                      'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors hover:bg-surface-2',
+                      'flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-[13px] transition-colors hover:bg-surface-2',
                       active === t.name && 'text-accent',
                     )}
                   >
@@ -106,7 +114,7 @@ export function DrawingToolbar({ onClear }: Props) {
 }
 
 function Divider() {
-  return <div className="my-1 h-px w-5 bg-border" />
+  return <div className="mx-1 h-5 w-px shrink-0 bg-border md:mx-0 md:my-1 md:h-px md:w-5" />
 }
 
 function ToolButton({
@@ -132,17 +140,17 @@ function ToolButton({
         onClick={onClick}
         aria-label={label}
         className={cn(
-          'relative flex size-8 items-center justify-center rounded-lg text-muted transition-colors duration-150 [&_svg]:size-[17px] [&_svg]:stroke-[1.75]',
+          'step relative flex size-8 shrink-0 items-center justify-center rounded-sm text-muted [&_svg]:size-[17px] [&_svg]:stroke-[1.75]',
           'hover:bg-surface-2 hover:text-foreground',
           danger && 'hover:bg-down/10 hover:text-down',
           active && 'text-foreground',
         )}
       >
-        {active && toggle && <span className="absolute inset-0 rounded-lg bg-accent/10 ring-1 ring-accent/20" />}
+        {active && toggle && <span className="absolute inset-0 rounded-sm border border-accent/30 bg-accent/10" />}
         {active && !toggle && (
           <motion.span
             layoutId="tool-active"
-            className="absolute inset-0 rounded-lg bg-accent/15 ring-1 ring-accent/30"
+            className="absolute inset-0 rounded-sm border border-accent/40 bg-accent/15"
             transition={{ type: 'spring', stiffness: 500, damping: 36 }}
           />
         )}

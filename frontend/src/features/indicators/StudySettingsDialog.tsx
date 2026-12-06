@@ -22,8 +22,8 @@ export function StudySettingsDialog({ state, open, onOpenChange, onApply }: Prop
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={state.result?.meta.title ?? state.study.name} description="Inputs" className="w-[min(440px,calc(100vw-2rem))]">
-        <div className="grid gap-4 px-6 py-5">
+      <DialogContent title={state.result?.meta.title ?? state.study.name} description="Inputs" className="sm:w-[min(440px,calc(100vw-2rem))]">
+        <div className="grid gap-4 px-5 py-4 sm:px-6 sm:py-5">
           {specs.length === 0 && <p className="text-sm text-muted">This script has no inputs.</p>}
           {specs.map((spec) => (
             <InputControl key={spec.id} spec={spec} value={values[spec.id]} onChange={(v) => set(spec.id, v)} />

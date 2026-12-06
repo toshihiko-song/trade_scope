@@ -101,10 +101,11 @@ export function OrderTicket() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+      <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2 sm:px-4 sm:pt-3.5">
         <div>
-          <h2 className="flex items-center gap-2 text-[13px] font-semibold">
-            Trade <span className="rounded bg-up/12 px-1.5 py-px text-[9px] font-bold tracking-widest text-up uppercase">Paper</span>
+          <h2 className="flex items-center gap-2 text-[13.5px] font-semibold">
+            <span className="hidden md:inline">Trade</span>
+            <span className="rounded-sm border border-up/25 bg-up/10 px-1.5 py-px text-[10.5px] font-medium text-up">Paper</span>
           </h2>
           <p className="text-[11px] text-subtle">
             {displaySymbol(symbol)} · <span className="tabular font-mono">{formatPrice(last, precision)}</span>
@@ -117,7 +118,7 @@ export function OrderTicket() {
         </Tooltip>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 pb-6 sm:px-4 sm:pb-4">
         {/* Account */}
         <div className="grid grid-cols-3 gap-1.5">
           <Stat label="Equity">{equity === null ? '—' : <NumberFlow value={equity} format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} />}</Stat>
@@ -128,7 +129,7 @@ export function OrderTicket() {
         </div>
 
         {/* Side */}
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface-2/60 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-md bg-surface-2/60 p-1">
           {(['buy', 'sell'] as const).map((side) => (
             <button
               key={side}
@@ -165,7 +166,7 @@ export function OrderTicket() {
                   : `Enters at market when the price ${long ? 'rises to' : 'falls to'} this`
               }
               suffix={
-                <button className="text-[10px] font-medium text-accent hover:underline" onClick={() => last && t.set({ price: last.toFixed(precision) })}>
+                <button className="text-[11px] font-medium text-accent underline-offset-2 hover:underline" onClick={() => last && t.set({ price: last.toFixed(precision) })}>
                   Last
                 </button>
               }
@@ -191,7 +192,7 @@ export function OrderTicket() {
               : 'Isolated: this position can only lose the margin you put up for it.'}
           </p>
           <div className="flex items-center justify-between pt-1">
-            <span className="text-xs font-medium tracking-wide text-muted">Leverage</span>
+            <span className="text-[12px] font-medium text-muted">Leverage</span>
             <span className="flex items-center gap-0.5">
               <input
                 type="number"
@@ -220,14 +221,15 @@ export function OrderTicket() {
             className="w-full accent-[var(--accent)]"
             aria-label="Leverage slider"
           />
-          <div className="grid grid-cols-8 gap-1">
+          <div className="grid grid-cols-4 gap-1 sm:grid-cols-8">
             {LEVERAGE_PRESETS.map((l) => (
               <button
                 key={l}
                 onClick={() => t.set({ leverage: l })}
+                data-dense
                 className={cn(
-                  'h-6 rounded text-[10px] font-medium transition-colors',
-                  t.leverage === l ? 'bg-accent/15 text-accent' : 'bg-surface-2/60 text-muted hover:text-foreground',
+                  'h-7 rounded-sm text-[11px] font-medium transition-colors duration-150',
+                  t.leverage === l ? 'border border-accent/40 bg-accent/10 text-accent' : 'bg-surface-2/60 text-muted hover:text-foreground',
                 )}
               >
                 {l}×
@@ -247,7 +249,7 @@ export function OrderTicket() {
             label={t.sizeMode === 'margin' ? `Margin (${quote})` : `Quantity (${base})`}
             suffix={
               <button
-                className="text-[10px] font-medium text-accent hover:underline"
+                className="text-[11px] font-medium text-accent underline-offset-2 hover:underline"
                 onClick={() => {
                   const size = preview ? (t.sizeMode === 'margin' ? String(roundQty(preview.quantity)) : String(Math.round(preview.margin * 100) / 100)) : ''
                   t.set({ sizeMode: t.sizeMode === 'margin' ? 'qty' : 'margin', size })
@@ -261,7 +263,12 @@ export function OrderTicket() {
           </Labeled>
           <div className="flex gap-1">
             {[0.1, 0.25, 0.5, 1].map((p) => (
-              <button key={p} onClick={() => setPct(p)} className="h-6 flex-1 rounded bg-surface-2/60 text-[11px] font-medium text-muted transition-colors hover:text-foreground">
+              <button
+                key={p}
+                onClick={() => setPct(p)}
+                data-dense
+                className="h-7 flex-1 rounded-sm bg-surface-2/60 text-[11px] font-medium text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
+              >
                 {p * 100}%
               </button>
             ))}
@@ -269,7 +276,7 @@ export function OrderTicket() {
         </div>
 
         {/* Brackets */}
-        <div className="space-y-2.5 rounded-lg border border-border p-3">
+        <div className="space-y-2.5 rounded-md border border-border p-3">
           <Bracket
             label="Stop loss"
             on={t.slOn}
@@ -318,7 +325,7 @@ export function OrderTicket() {
         {tooBig && <p className="text-[11px] text-down">Not enough available balance: this needs {formatMoney(preview!.cost)}.</p>}
 
         <Button
-          className={cn('h-10 w-full text-[13px] font-semibold text-white', long ? 'bg-up hover:bg-up/90' : 'bg-down hover:bg-down/90')}
+          className={cn('h-11 w-full text-[13.5px] font-semibold text-white', long ? 'bg-up hover:brightness-110' : 'bg-down hover:brightness-110')}
           disabled={!preview || qty <= 0 || tooBig || slBad || tpBad || place.isPending}
           onClick={submit}
         >
@@ -328,7 +335,7 @@ export function OrderTicket() {
 
         {here.length > 0 && (
           <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold tracking-widest text-subtle uppercase">Open on {displaySymbol(symbol)}</p>
+            <p className="text-[11px] font-medium text-subtle">Open on {displaySymbol(symbol)}</p>
             {here.map((p) => (
               <MiniPosition key={p.id} p={p} precision={precision} />
             ))}
@@ -342,8 +349,8 @@ export function OrderTicket() {
 function MiniPosition({ p, precision }: { p: LivePosition; precision: number }) {
   const close = useClosePosition()
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-2/40 px-2.5 py-2 text-[12px]">
-      <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase', p.side === 'long' ? 'bg-up/12 text-up' : 'bg-down/12 text-down')}>
+    <div className="flex items-center gap-2 rounded-md border border-border bg-surface-2/40 px-2.5 py-2 text-[12px]">
+      <span className={cn('rounded-sm px-1.5 py-0.5 text-[10.5px] font-semibold capitalize', p.side === 'long' ? 'bg-up/12 text-up' : 'bg-down/12 text-down')}>
         {p.side} {p.leverage}×{p.marginMode === 'cross' ? ' · cross' : ''}
       </span>
       <span className="tabular min-w-0 flex-1 truncate font-mono text-muted">
@@ -378,8 +385,8 @@ function MiniPosition({ p, precision }: { p: LivePosition; precision: number }) 
 
 function Stat({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className="min-w-0 rounded-lg bg-surface-2/50 px-2.5 py-1.5">
-      <p className="truncate text-[9px] font-medium tracking-wider text-subtle uppercase">{label}</p>
+    <div className="min-w-0 rounded-sm border border-border bg-surface-2/50 px-2.5 py-1.5">
+      <p className="truncate text-[11px] font-medium text-subtle">{label}</p>
       <p className={cn('tabular truncate font-mono text-[12px] font-semibold', className)}>{children}</p>
     </div>
   )
@@ -387,12 +394,12 @@ function Stat({ label, children, className }: { label: string; children: ReactNo
 
 function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
   return (
-    <div className="grid grid-flow-col gap-1 rounded-lg bg-surface-2/60 p-1">
+    <div className="grid grid-flow-col gap-1 rounded-md bg-surface-2/60 p-1">
       {options.map(([v, label]) => (
         <button
           key={v}
           onClick={() => onChange(v)}
-          className={cn('h-7 rounded-md text-[12px] font-medium transition-all', value === v ? 'bg-elevated text-foreground shadow-sm ring-1 ring-border-strong' : 'text-muted hover:text-foreground')}
+          className={cn('h-7 rounded-sm text-[12px] font-medium transition-colors duration-150', value === v ? 'border border-border-strong bg-elevated text-foreground' : 'text-muted hover:text-foreground')}
         >
           {label}
         </button>
@@ -405,7 +412,7 @@ function Labeled({ label, hint, suffix, children }: { label: string; hint?: stri
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium tracking-wide text-muted">{label}</span>
+        <span className="text-[12px] font-medium text-muted">{label}</span>
         {suffix}
       </div>
       {children}
@@ -429,7 +436,7 @@ function Bracket(props: {
   return (
     <div className="space-y-1.5">
       <label className="flex items-center justify-between">
-        <span className="text-xs font-medium tracking-wide text-muted">{props.label}</span>
+        <span className="text-[12px] font-medium text-muted">{props.label}</span>
         <Switch checked={props.on} onCheckedChange={props.onToggle} aria-label={props.label} />
       </label>
       {props.on && (
@@ -437,7 +444,12 @@ function Bracket(props: {
           <div className="flex gap-1.5">
             <Input type="number" step="any" value={props.value} onChange={(e) => props.onValue(e.target.value)} className={cn('tabular h-8 font-mono', props.bad && 'border-down/60')} />
             {props.presets.map((p) => (
-              <button key={p} onClick={() => props.onPreset(p)} className="h-8 shrink-0 rounded bg-surface-2/60 px-2 text-[11px] font-medium text-muted hover:text-foreground">
+              <button
+                key={p}
+                onClick={() => props.onPreset(p)}
+                data-dense
+                className="h-9 shrink-0 rounded-sm bg-surface-2/60 px-2.5 text-[11px] font-medium text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
+              >
                 {p}%
               </button>
             ))}

@@ -38,30 +38,30 @@ export function AlertsPanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+      <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2 sm:px-4 sm:pt-3.5">
         <div>
-          <h2 className="text-[13px] font-semibold">Alerts</h2>
+          <h2 className="hidden text-[13.5px] font-semibold md:block">Alerts</h2>
           <p className="text-[11px] text-subtle">{active.length} active</p>
         </div>
         <Button size="sm" variant="secondary" onClick={() => show({ symbol, kind: 'price' })}>
           <Plus /> New
         </Button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
         {isLoading && (
           <div className="space-y-2 p-2">
             {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-16" />
+              <Skeleton key={i} className="h-[76px]" />
             ))}
           </div>
         )}
         {!isLoading && !alerts?.length && (
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-surface-2">
+            <div className="flex size-11 items-center justify-center rounded-md border border-border bg-surface-2">
               <BellRing className="size-5 text-muted" />
             </div>
             <p className="text-sm font-medium">No alerts yet</p>
-            <p className="text-xs text-muted">Right-click the chart or a drawing to set one, or use the Alert button.</p>
+            <p className="text-[13px] leading-snug text-muted">Right-click the chart or a drawing to set one, or use the Alert button.</p>
           </div>
         )}
         <AnimatePresence initial={false}>
@@ -87,13 +87,13 @@ function AlertCard({ alert: a }: { alert: Alert }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: 16, transition: { duration: 0.15 } }}
       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-      className={cn('group mb-1.5 rounded-xl border border-border bg-surface-2/40 p-3 transition-colors hover:border-border-strong', !a.active && 'opacity-60')}
+      className={cn('group mb-1.5 rounded-md border border-border bg-surface-2/40 p-3 transition-colors duration-150 hover:border-border-strong', !a.active && 'opacity-60')}
     >
       <div className="flex items-start gap-2.5">
-        <span className={cn('mt-1 size-2 shrink-0 rounded-full', a.active ? 'bg-up shadow-[0_0_10px_var(--up)]' : 'bg-subtle')} />
+        <span className={cn('mt-1.5 size-[7px] shrink-0 rounded-full', a.active ? 'bg-up' : 'bg-subtle')} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <button onClick={() => setSymbol(a.symbol)} className="truncate text-[13px] font-medium hover:text-accent">
+            <button onClick={() => setSymbol(a.symbol)} data-dense className="truncate text-[13px] font-medium transition-colors hover:text-accent">
               {a.name}
             </button>
           </div>
@@ -103,7 +103,7 @@ function AlertCard({ alert: a }: { alert: Alert }) {
             <span>· {a.timeframe}</span>
           </div>
           <div className="mt-2 flex items-center gap-1.5">
-            <Badge tone={tone}>{a.status}</Badge>
+            <Badge tone={tone} className="capitalize">{a.status}</Badge>
             <span className="text-[10px] text-subtle">
               {a.triggerCount > 0 ? `fired ${a.triggerCount}× · ${timeAgo(a.lastTriggeredAt)}` : 'not fired yet'}
             </span>
@@ -115,17 +115,19 @@ function AlertCard({ alert: a }: { alert: Alert }) {
             </p>
           )}
         </div>
-        <div className="flex opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="flex transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
           <Tooltip content={a.active ? 'Pause' : 'Resume'}>
             <button
               onClick={() => update.mutate({ id: a.id, active: !a.active })}
-              className="rounded-md p-1.5 text-muted transition-colors hover:bg-elevated hover:text-foreground"
+              data-tap
+              aria-label={a.active ? 'Pause alert' : 'Resume alert'}
+              className="step rounded-sm p-1.5 text-muted hover:bg-elevated hover:text-foreground"
             >
               {a.active ? <Pause className="size-3.5" /> : a.status === 'triggered' ? <BellOff className="size-3.5" /> : <Play className="size-3.5" />}
             </button>
           </Tooltip>
           <Tooltip content="Delete">
-            <button onClick={() => remove.mutate(a.id)} className="rounded-md p-1.5 text-muted transition-colors hover:bg-down/10 hover:text-down">
+            <button onClick={() => remove.mutate(a.id)} data-tap aria-label="Delete alert" className="step rounded-sm p-1.5 text-muted hover:bg-down/10 hover:text-down">
               <Trash2 className="size-3.5" />
             </button>
           </Tooltip>

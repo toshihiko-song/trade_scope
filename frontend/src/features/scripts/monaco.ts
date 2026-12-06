@@ -108,18 +108,20 @@ export function setupPineLanguage() {
     },
   })
 
+  // Syntax colours drawn from the interface palette: the accent blue for keywords, the market
+  // green and coral for the rest, so the editor belongs to the same page as the chart.
   const rules = (dark: boolean): monaco.editor.ITokenThemeRule[] => [
-    { token: 'comment', foreground: dark ? '5d6478' : '8a90a0', fontStyle: 'italic' },
-    { token: 'annotation', foreground: dark ? '7b8398' : '7a8094' },
-    { token: 'keyword', foreground: dark ? 'b49cff' : '6a4ce0' },
-    { token: 'namespace', foreground: dark ? '6fd3c7' : '0f8f80' },
-    { token: 'function', foreground: dark ? '8fb8ff' : '2f62d8' },
-    { token: 'function.user', foreground: dark ? 'e6c07b' : 'a26a00' },
-    { token: 'variable.builtin', foreground: dark ? 'ff9e80' : 'c4492a' },
-    { token: 'string', foreground: dark ? 'a8db8f' : '3f8a2a' },
-    { token: 'number', foreground: dark ? 'f0b37e' : 'b25d00' },
-    { token: 'color', foreground: dark ? 'f78fb3' : 'c2337a' },
-    { token: 'operator', foreground: dark ? 'a3abbe' : '5b6275' },
+    { token: 'comment', foreground: dark ? '6b7686' : '7d8798', fontStyle: 'italic' },
+    { token: 'annotation', foreground: dark ? '7b8798' : '6f7a8a' },
+    { token: 'keyword', foreground: dark ? '5ab9fc' : '0a6ed1' },
+    { token: 'namespace', foreground: dark ? '3ddc9a' : '0b7a5c' },
+    { token: 'function', foreground: dark ? '8fcbf7' : '1a5fb4' },
+    { token: 'function.user', foreground: dark ? 'f5c14c' : '8a6000' },
+    { token: 'variable.builtin', foreground: dark ? 'ffa07a' : 'b4512a' },
+    { token: 'string', foreground: dark ? 'a3d9a5' : '3a7a35' },
+    { token: 'number', foreground: dark ? 'f0b37e' : 'a35b00' },
+    { token: 'color', foreground: dark ? 'ff6d72' : 'c22f44' },
+    { token: 'operator', foreground: dark ? '949eae' : '566072' },
   ]
   monaco.editor.defineTheme('tradescope-dark', {
     base: 'vs-dark',
@@ -127,17 +129,20 @@ export function setupPineLanguage() {
     rules: rules(true),
     colors: {
       'editor.background': '#00000000',
-      'editor.lineHighlightBackground': '#ffffff08',
-      'editorLineNumber.foreground': '#3c4253',
-      'editorLineNumber.activeForeground': '#8b93a7',
+      'editor.lineHighlightBackground': '#ffffff07',
+      'editorLineNumber.foreground': '#3b465a',
+      'editorLineNumber.activeForeground': '#949eae',
       'editorGutter.background': '#00000000',
-      'editor.selectionBackground': '#7c6cff40',
-      'editorCursor.foreground': '#a594ff',
+      'editor.selectionBackground': '#5ab9fc38',
+      'editorCursor.foreground': '#5ab9fc',
       'editorIndentGuide.background1': '#ffffff0a',
+      'editorIndentGuide.activeBackground1': '#ffffff1f',
       'scrollbarSlider.background': '#ffffff14',
-      'editorWidget.background': '#151821',
-      'editorSuggestWidget.background': '#151821',
-      'editorSuggestWidget.selectedBackground': '#7c6cff30',
+      'editorWidget.background': '#212a3a',
+      'editorWidget.border': '#2b3547',
+      'editorSuggestWidget.background': '#212a3a',
+      'editorSuggestWidget.border': '#2b3547',
+      'editorSuggestWidget.selectedBackground': '#5ab9fc2b',
     },
   })
   monaco.editor.defineTheme('tradescope-light', {
@@ -146,10 +151,17 @@ export function setupPineLanguage() {
     rules: rules(false),
     colors: {
       'editor.background': '#00000000',
-      'editor.lineHighlightBackground': '#0000000a',
+      'editor.lineHighlightBackground': '#0d131c0a',
+      'editorLineNumber.foreground': '#aab3c0',
+      'editorLineNumber.activeForeground': '#566072',
       'editorGutter.background': '#00000000',
-      'editor.selectionBackground': '#6a4ce030',
-      'editorCursor.foreground': '#6a4ce0',
+      'editor.selectionBackground': '#0a6ed12e',
+      'editorCursor.foreground': '#0a6ed1',
+      'editorWidget.background': '#ffffff',
+      'editorWidget.border': '#cbd3e0',
+      'editorSuggestWidget.background': '#ffffff',
+      'editorSuggestWidget.border': '#cbd3e0',
+      'editorSuggestWidget.selectedBackground': '#0a6ed11f',
     },
   })
 }

@@ -31,9 +31,9 @@ export function ResetAccountButton({ initial, feeRate }: { initial: number; feeR
         <DialogContent
           title="Reset paper account"
           description="Deletes every open position, pending order and closed trade, then starts again with this balance."
-          className="w-[min(420px,calc(100vw-2rem))]"
+          className="sm:w-[min(420px,calc(100vw-2rem))]"
         >
-          <div className="grid grid-cols-2 gap-3 px-6 py-5">
+          <div className="grid gap-3 px-5 py-4 sm:grid-cols-2 sm:px-6 sm:py-5">
             <Field label="Starting balance">
               <Input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
             </Field>

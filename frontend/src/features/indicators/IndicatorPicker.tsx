@@ -22,19 +22,19 @@ export function IndicatorPicker() {
 
   return (
     <Dialog open={open} onOpenChange={setIndicatorsOpen}>
-      <DialogContent title="Indicators" description="Built-in indicators and your scripts" hideClose className="w-[min(520px,calc(100vw-2rem))] p-0">
+      <DialogContent title="Indicators" description="Built-in indicators and your scripts" hideClose className="sm:w-[min(520px,calc(100vw-2rem))] p-0">
         <Command className="flex flex-col" loop>
           <div className="border-b border-border px-4">
-            <Command.Input autoFocus placeholder="Search indicators…" className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-subtle" />
+            <Command.Input autoFocus placeholder="Search indicators…" className="h-12 w-full bg-transparent text-[14px] outline-none placeholder:text-subtle" />
           </div>
-          <Command.List className="max-h-[420px] overflow-y-auto p-2">
+          <Command.List className="max-h-[min(420px,60dvh)] overflow-y-auto overscroll-contain p-2">
             <Command.Empty className="py-10 text-center text-sm text-muted">No indicators found.</Command.Empty>
-            <Command.Group heading="Built-in" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-subtle [&_[cmdk-group-heading]]:uppercase">
+            <Command.Group heading="Built-in" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-subtle">
               {presets.map((s) => (
                 <Item key={s.id} onSelect={() => add(s.id, s.name)} icon={<Sparkles className="size-4 text-accent" />} label={s.name} />
               ))}
             </Command.Group>
-            <Command.Group heading="My scripts" className="mt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-subtle [&_[cmdk-group-heading]]:uppercase">
+            <Command.Group heading="My scripts" className="mt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-subtle">
               {mine.map((s) => (
                 <Item key={s.id} onSelect={() => add(s.id, s.name)} icon={<FileCode2 className="size-4 text-muted" />} label={s.name} />
               ))}
@@ -64,7 +64,7 @@ function Item({ icon, label, hint, onSelect }: { icon: React.ReactNode; label: s
     <Command.Item
       value={label}
       onSelect={onSelect}
-      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors data-[selected=true]:bg-surface-2"
+      className="flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-[13.5px] transition-colors duration-100 data-[selected=true]:bg-surface-2"
     >
       {icon}
       <span className="flex-1">{label}</span>

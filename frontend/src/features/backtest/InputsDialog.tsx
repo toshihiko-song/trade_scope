@@ -44,15 +44,15 @@ export function InputsDialog({ title, specs, values, onApply }: Props) {
           <Button size="sm" variant="ghost" className="gap-1.5" disabled={!specs?.length} onClick={() => show(true)}>
             <Settings2 className="size-3.5" />
             Inputs
-            {changed > 0 && <span className="rounded bg-accent/20 px-1 text-[10px] text-accent">{changed}</span>}
+            {changed > 0 && <span className="rounded-sm bg-accent/15 px-1 font-mono text-[10.5px] text-accent">{changed}</span>}
           </Button>
         </span>
       </Tooltip>
-      <DialogContent title={title} description="Inputs for this backtest" className="w-[min(480px,calc(100vw-2rem))]">
-        <div className="max-h-[60vh] overflow-y-auto px-6 py-4">
+      <DialogContent title={title} description="Inputs for this backtest" className="sm:w-[min(480px,calc(100vw-2rem))]">
+        <div className="max-h-[60vh] overflow-y-auto px-5 py-4 sm:px-6">
           {[...groups].map(([group, items]) => (
             <section key={group || '_'} className="mb-4 last:mb-0">
-              {group && <p className="mb-2 text-[10px] font-semibold tracking-widest text-subtle uppercase">{group}</p>}
+              {group && <p className="mb-2 text-[11px] font-medium text-subtle">{group}</p>}
               <div className="grid gap-3">
                 {items.map((spec) => (
                   <div key={spec.id} className="relative">

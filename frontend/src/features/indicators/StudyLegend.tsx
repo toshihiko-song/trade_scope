@@ -66,7 +66,7 @@ export function StudyLegend({ chart, states, symbol, timeframe }: { chart: Chart
   if (!states.length) return null
   return (
     <>
-      <div className="pointer-events-none absolute top-3 left-16 z-10 flex max-w-[60%] flex-col items-start gap-1">
+      <div className="pointer-events-none absolute top-2 left-2 z-10 flex max-w-[70%] flex-col items-start gap-1 md:top-3 md:left-16">
         <AnimatePresence initial={false}>
           {states.map(({ study, result, loading, error }) => (
             <motion.div
@@ -77,7 +77,7 @@ export function StudyLegend({ chart, states, symbol, timeframe }: { chart: Chart
               exit={{ opacity: 0, x: -8, transition: { duration: 0.15 } }}
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
               className={cn(
-                'group pointer-events-auto flex h-7 items-center gap-1.5 rounded-lg border border-transparent bg-surface/70 pr-1 pl-2.5 text-[12px] backdrop-blur-md transition-colors hover:border-border',
+                'group pointer-events-auto flex h-7 items-center gap-1.5 rounded-sm border border-border/60 bg-surface/80 pr-1 pl-2.5 text-[12px] backdrop-blur-md transition-colors hover:border-border-strong',
                 !study.visible && 'opacity-55',
                 error && 'border-down/30',
               )}
@@ -89,7 +89,7 @@ export function StudyLegend({ chart, states, symbol, timeframe }: { chart: Chart
                   <AlertCircle className="size-3.5 text-down" />
                 </Tooltip>
               ) : (
-                <span className="size-1.5 rounded-full accent-gradient" />
+                <span className="size-1.5 rounded-full bg-accent" />
               )}
               <span className="font-medium">{result?.meta.shortTitle || result?.meta.title || study.name}</span>
               {result && result.inputs.length > 0 && (
@@ -156,7 +156,7 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
       <button
         onClick={onClick}
         aria-label={label}
-        className="flex size-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-foreground [&_svg]:size-3.5"
+        className="step flex size-6 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-foreground [&_svg]:size-3.5"
       >
         {children}
       </button>

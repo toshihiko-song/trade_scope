@@ -48,27 +48,35 @@ export function SettingsDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent title="Settings" description="Data sources, notification channels and appearance." className="w-[min(780px,calc(100vw-2rem))]">
-        <div className="flex min-h-[440px]">
-          <nav className="w-44 shrink-0 space-y-0.5 border-r border-border p-2">
+      <DialogContent title="Settings" description="Data sources, notification channels and appearance." className="sm:w-[min(780px,calc(100vw-2rem))]">
+        <div className="flex min-h-0 flex-col sm:min-h-[440px] sm:flex-row">
+          <nav
+            aria-label="Settings sections"
+            className="no-scrollbar flex shrink-0 gap-0.5 overflow-x-auto border-b border-border p-2 sm:w-44 sm:flex-col sm:space-y-0.5 sm:border-r sm:border-b-0"
+          >
             {SECTIONS.map((s) => (
               <button
                 key={s.id}
                 onClick={() => setSection(s.id)}
+                aria-pressed={section === s.id}
                 className={cn(
-                  'relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors',
+                  'relative flex shrink-0 items-center gap-2.5 rounded-sm px-2.5 py-2 text-[13px] whitespace-nowrap transition-colors duration-150 sm:w-full',
                   section === s.id ? 'text-foreground' : 'text-muted hover:text-foreground',
                 )}
               >
                 {section === s.id && (
-                  <motion.span layoutId="settings-nav" className="absolute inset-0 rounded-md bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+                  <motion.span
+                    layoutId="settings-nav"
+                    className="absolute inset-0 rounded-sm border border-border bg-surface-2"
+                    transition={{ type: 'spring', stiffness: 520, damping: 40 }}
+                  />
                 )}
                 <s.icon className="relative size-4" />
                 <span className="relative">{s.label}</span>
               </button>
             ))}
           </nav>
-          <div className="min-w-0 flex-1 p-6">
+          <div className="min-w-0 flex-1 p-4 sm:p-6">
             {!draft ? (
               <Loader2 className="size-5 animate-spin text-muted" />
             ) : (
@@ -91,7 +99,7 @@ export function SettingsDialog() {
           </div>
         </div>
         <DialogFooter>
-          <span className="mr-auto text-[11px] text-subtle">{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
+          <span className="mr-auto hidden text-[12px] text-subtle sm:block">{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
           <Button variant="ghost" onClick={() => setOpen(false)}>
             Close
           </Button>
@@ -119,7 +127,7 @@ function MarketsSection({ draft, set }: SectionProps) {
       <SectionTitle title="Crypto exchanges" hint="Public CCXT market data, no API keys. Search uses these exchanges; you can still open any exchange with a prefix like binance:BTC/USDT." />
       <div className="flex flex-wrap gap-1.5">
         {draft.cryptoExchanges.map((id) => (
-          <motion.span layout key={id} className="flex h-7 items-center gap-1 rounded-full border border-accent/40 bg-accent/12 pr-1 pl-3 text-[12px] font-medium">
+          <motion.span layout key={id} className="flex h-7 items-center gap-1 rounded-full border border-accent/40 bg-accent/10 pr-1 pl-3 text-[12px] font-medium">
             {id}
             <button onClick={() => toggle(id)} className="rounded-full p-0.5 text-muted hover:text-foreground" aria-label={`Remove ${id}`}>
               <X className="size-3" />
@@ -128,13 +136,13 @@ function MarketsSection({ draft, set }: SectionProps) {
         ))}
       </div>
       <Input placeholder={`Search ${all.length} exchanges…`} value={filter} onChange={(e) => setFilter(e.target.value)} />
-      <div className="grid max-h-44 grid-cols-3 gap-1 overflow-y-auto">
+      <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto sm:grid-cols-3">
         {shown.map((id) => (
           <button
             key={id}
             onClick={() => toggle(id)}
             className={cn(
-              'flex items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[12px] transition-colors',
+              'flex items-center justify-between rounded-sm px-2.5 py-1.5 text-left text-[12px] transition-colors duration-150',
               draft.cryptoExchanges.includes(id) ? 'bg-accent/10 text-foreground' : 'text-muted hover:bg-surface-2',
             )}
           >
@@ -143,7 +151,7 @@ function MarketsSection({ draft, set }: SectionProps) {
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface-2/30 p-3 text-[12px] text-muted">
+      <div className="grid gap-3 rounded-md border border-border bg-surface-2/30 p-3 text-[12px] text-muted sm:grid-cols-2">
         <div>
           <div className="font-medium text-foreground">US stocks</div>
           Yahoo Finance (keyless). Prefix <span className="font-mono">US:</span>
@@ -170,7 +178,7 @@ function NotificationsSection({ draft, set, dirty }: SectionProps & { dirty: boo
         channel="telegram"
         dirty={dirty}
       >
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Bot token">
             <Input type="password" value={draft.telegramBotToken} onChange={(e) => set('telegramBotToken', e.target.value)} placeholder="123456:ABC…" />
           </Field>
@@ -186,7 +194,7 @@ function NotificationsSection({ draft, set, dirty }: SectionProps & { dirty: boo
       </Channel>
       <Channel icon={Monitor} title="Desktop" description="Native notifications via notify-send on the machine running the backend." enabled={draft.desktopEnabled} onEnabled={(v) => set('desktopEnabled', v)} channel="desktop" dirty={dirty} />
       <Channel icon={Mail} title="Email" description="Send through any SMTP server (STARTTLS)." enabled={draft.emailEnabled} onEnabled={(v) => set('emailEnabled', v)} channel="email" dirty={dirty}>
-        <div className="grid grid-cols-[1fr_100px] gap-3">
+        <div className="grid gap-3 sm:grid-cols-[1fr_100px]">
           <Field label="SMTP host">
             <Input value={draft.smtpHost} onChange={(e) => set('smtpHost', e.target.value)} placeholder="smtp.gmail.com" />
           </Field>
@@ -244,9 +252,12 @@ function Channel({
     }
   }
   return (
-    <div className={cn('rounded-xl border border-border p-4 transition-colors', enabled && 'border-border-strong bg-surface-2/30')}>
+    <div className={cn('rounded-md border border-border p-4 transition-colors', enabled && 'border-border-strong bg-surface-2/30')}>
       <div className="flex items-start gap-3">
-        <div className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 transition-colors', enabled && 'accent-gradient text-white')}>
+        <div className={cn(
+            'flex size-8 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface-2 transition-colors',
+            enabled && 'border-accent bg-accent text-accent-foreground',
+          )}>
           <Icon className="size-4" />
         </div>
         <div className="min-w-0 flex-1">
@@ -260,9 +271,15 @@ function Channel({
         )}
         <Switch checked={enabled} onCheckedChange={onEnabled} />
       </div>
+      {/* The fields fade in; height is never animated, so the card never jitters mid-reveal. */}
       <AnimatePresence initial={false}>
         {enabled && children && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
+          >
             <div className="pt-4">{children}</div>
           </motion.div>
         )}
@@ -282,11 +299,14 @@ function AppearanceSection() {
           <button
             key={t}
             onClick={() => theme !== t && toggleTheme()}
-            className={cn('group overflow-hidden rounded-xl border text-left transition-all', theme === t ? 'border-accent/60 ring-2 ring-accent/25' : 'border-border hover:border-border-strong')}
+            className={cn(
+              'lift group overflow-hidden rounded-md border text-left',
+              theme === t ? 'border-accent' : 'border-border hover:border-border-strong',
+            )}
           >
-            <div className={cn('flex h-24 items-end gap-1 p-3', t === 'dark' ? 'bg-[#0b0d12]' : 'bg-[#f6f7fa]')}>
+            <div className={cn('flex h-24 items-end gap-1 p-3', t === 'dark' ? 'bg-[#0a0d14]' : 'bg-[#f5f7fa]')}>
               {[40, 62, 48, 75, 58, 82, 70].map((h, i) => (
-                <span key={i} className={cn('w-3 rounded-sm', i % 3 === 2 ? 'bg-[#ff6b6b]' : 'bg-[#3dd9b3]')} style={{ height: `${h}%` }} />
+                <span key={i} className={cn('w-3 rounded-sm', i % 3 === 2 ? 'bg-down' : 'bg-up')} style={{ height: `${h}%` }} />
               ))}
             </div>
             <div className="flex items-center gap-2 px-3 py-2 text-[13px] font-medium capitalize">
@@ -306,13 +326,13 @@ function TradingSection() {
   return (
     <>
       <SectionTitle title="Trading mode" hint="Order execution arrives in a later phase. Paper trading is the default and live trading is locked." />
-      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface-2/30 p-4">
+      <div className="flex items-center gap-3 rounded-md border border-border bg-surface-2/30 p-4">
         <ShieldCheck className="size-5 text-up" />
         <div className="flex-1">
           <div className="text-[13px] font-medium">Paper trading</div>
           <div className="text-[12px] text-muted">Simulated fills only. No exchange API keys are stored or used.</div>
         </div>
-        <Badge tone={system?.tradingMode === 'live' ? 'down' : 'up'}>{system?.tradingMode ?? 'paper'}</Badge>
+        <Badge tone={system?.tradingMode === 'live' ? 'down' : 'up'} className="capitalize">{system?.tradingMode ?? 'paper'}</Badge>
       </div>
       <p className="text-[12px] text-subtle">
         Live trading stays off until <span className="font-mono">LIVE_TRADING_ENABLED=true</span> is set in the backend environment.
@@ -324,7 +344,7 @@ function TradingSection() {
 function SectionTitle({ title, hint }: { title: string; hint: string }) {
   return (
     <div>
-      <h3 className="text-[14px] font-semibold tracking-tight">{title}</h3>
+      <h3 className="text-[14px] font-semibold">{title}</h3>
       <p className="mt-1 text-[12px] text-muted">{hint}</p>
     </div>
   )

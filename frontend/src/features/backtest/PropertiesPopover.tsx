@@ -60,12 +60,12 @@ export function PropertiesPopover({ effective, overrides, onChange }: Props) {
         <Button size="sm" variant="ghost" className="gap-1.5">
           <SlidersHorizontal className="size-3.5" />
           Properties
-          {count > 0 && <span className="rounded bg-accent/20 px-1 text-[10px] text-accent">{count}</span>}
+          {count > 0 && <span className="rounded-sm bg-accent/15 px-1 font-mono text-[10.5px] text-accent">{count}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-4">
+      <PopoverContent align="end" className="w-[min(20rem,calc(100vw-1.5rem))] p-4">
         <p className="mb-3 text-[11px] text-subtle">Blank fields use the values in the script's strategy() call.</p>
-        <div className="grid grid-cols-[1fr_1.1fr] items-center gap-x-3 gap-y-2.5 text-[12px]">
+        <div className="grid grid-cols-[1fr_1.1fr] items-center gap-x-3 gap-y-2.5 text-[12.5px]">
           <label className="text-muted">Initial capital</label>
           <Input className="h-8" {...num('initialCapital')} aria-label="Initial capital" />
 

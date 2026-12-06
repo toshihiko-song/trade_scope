@@ -4,22 +4,28 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 
+/*
+ * One button, five weights. Exactly one filled accent button marks the main action in any view;
+ * everything else is a tonal or quiet button. Never a gradient, a glow or a third fill.
+ *
+ * Hover steps the fill toward the ink and lifts the box 1px; a press sinks it 1px below rest.
+ * The move is in `.step` (index.css) so it is identical on every control and disabled on touch.
+ */
 const buttonVariants = cva(
-  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-200 select-none disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97]',
+  'step relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none outline-none disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary:
-          'accent-gradient text-accent-foreground shadow-[0_6px_20px_-6px_var(--accent)] hover:brightness-110 hover:shadow-[0_8px_28px_-6px_var(--accent)]',
-        secondary: 'bg-surface-2 text-foreground border border-border hover:border-border-strong hover:bg-elevated',
-        ghost: 'text-muted hover:text-foreground hover:bg-surface-2',
+        primary: 'bg-accent text-accent-foreground hover:brightness-[1.08] active:brightness-100',
+        secondary: 'border border-border-strong bg-surface-2 text-foreground hover:bg-elevated',
+        ghost: 'text-muted hover:bg-surface-2 hover:text-foreground',
         outline: 'border border-border-strong text-foreground hover:bg-surface-2',
-        danger: 'bg-down/15 text-down border border-down/25 hover:bg-down/25',
+        danger: 'border border-down/30 bg-down/12 text-down hover:bg-down/20',
       },
       size: {
-        sm: 'h-8 px-3 text-[13px]',
-        md: 'h-9 px-4',
-        lg: 'h-11 px-6 text-[15px]',
+        sm: 'h-8 px-2.5 text-[12.5px]',
+        md: 'h-9 px-3.5 text-[13.5px]',
+        lg: 'h-11 px-5 text-[15px]',
         icon: 'size-9',
         'icon-sm': 'size-7 rounded-sm [&_svg]:size-3.5',
       },

@@ -2,46 +2,56 @@ import type { DeepPartial, Styles } from 'klinecharts'
 
 import type { Theme } from '@/features/workspace/store'
 
-/** Chart palettes. Canvas needs concrete colors, so these mirror the CSS tokens. */
+/** The chart's figures are read, so they are set in the mono of the interface. */
+export const MONO_FONT = "'Chivo Mono Variable', ui-monospace, monospace"
+const SANS_FONT = "'Chivo Variable', ui-sans-serif, sans-serif"
+
+/** Chart palettes. Canvas needs concrete colors, so these mirror the CSS tokens in index.css. */
 export const PALETTE = {
   dark: {
-    up: '#3dd6c0',
-    down: '#ff7a8a',
-    neutral: '#8b90a0',
-    text: '#7c8194',
-    textStrong: '#d9dbe4',
-    grid: 'rgba(255,255,255,0.035)',
-    axis: 'rgba(255,255,255,0.06)',
-    crosshair: 'rgba(170,176,200,0.45)',
-    tag: '#262a37',
-    accent: '#8b7cff',
-    accent2: '#c084fc',
-    surface: '#151821',
+    up: '#3ddc9a',
+    down: '#ff6d72',
+    neutral: '#7b8798',
+    text: '#7b8798',
+    textStrong: '#e9edf3',
+    grid: 'rgba(255,255,255,0.038)',
+    axis: 'rgba(255,255,255,0.07)',
+    crosshair: 'rgba(148,158,174,0.5)',
+    tag: '#212a3a',
+    accent: '#5ab9fc',
+    accent2: '#5ab9fc',
+    surface: '#121825',
   },
   light: {
-    up: '#0f9d8a',
-    down: '#e0485f',
-    neutral: '#7b8090',
-    text: '#6b7080',
-    textStrong: '#1d2030',
-    grid: 'rgba(20,24,40,0.05)',
-    axis: 'rgba(20,24,40,0.08)',
-    crosshair: 'rgba(60,66,90,0.35)',
-    tag: '#e9ebf2',
-    accent: '#5b5bf0',
-    accent2: '#9b4df0',
+    up: '#0b7a5c',
+    down: '#d4344a',
+    neutral: '#616b7b',
+    text: '#616b7b',
+    textStrong: '#0d131c',
+    grid: 'rgba(13,19,28,0.055)',
+    axis: 'rgba(13,19,28,0.09)',
+    crosshair: 'rgba(86,96,114,0.42)',
+    tag: '#eef1f6',
+    accent: '#0a6ed1',
+    accent2: '#0a6ed1',
     surface: '#ffffff',
   },
 } as const
 
-/** Distinct, harmonious colors for script plots without an explicit color. */
-export const SERIES_COLORS = ['#8b7cff', '#3dd6c0', '#f5b14c', '#ff7a8a', '#60a5fa', '#e879f9', '#a3e635', '#fb923c']
+/**
+ * Colours for script plots with no explicit colour. Distinct in hue at a 1px stroke, and none
+ * of them violet — the palette keeps blue for the interface and green/coral for direction, so a
+ * plot never reads as a price signal it is not.
+ */
+export const SERIES_COLORS = ['#5ab9fc', '#3ddc9a', '#f5c14c', '#ff6d72', '#22d3ee', '#a3e635', '#fb923c', '#f472a0']
 
 export type ChartPalette = (typeof PALETTE)[Theme]
 
 export function chartStyles(theme: Theme, candleType: string): DeepPartial<Styles> {
   const c = PALETTE[theme]
-  const font = "'Geist Mono Variable', ui-monospace, monospace"
+  const font = MONO_FONT
+  const areaFill = theme === 'dark' ? 'rgba(90,185,252,' : 'rgba(10,110,209,'
+  const overlayFill = theme === 'dark' ? 'rgba(90,185,252,0.12)' : 'rgba(10,110,209,0.1)'
   return {
     grid: {
       horizontal: { color: c.grid, style: 'solid' },
@@ -64,8 +74,8 @@ export function chartStyles(theme: Theme, candleType: string): DeepPartial<Style
         lineColor: c.accent,
         lineSize: 2,
         backgroundColor: [
-          { offset: 0, color: theme === 'dark' ? 'rgba(139,124,255,0.28)' : 'rgba(91,91,240,0.18)' },
-          { offset: 1, color: 'rgba(139,124,255,0)' },
+          { offset: 0, color: `${areaFill}0.26)` },
+          { offset: 1, color: `${areaFill}0)` },
         ],
       },
       priceMark: {
@@ -105,7 +115,7 @@ export function chartStyles(theme: Theme, candleType: string): DeepPartial<Style
       tickLine: { color: c.axis },
       tickText: { color: c.text, family: font, size: 10 },
     },
-    separator: { color: c.axis, activeBackgroundColor: theme === 'dark' ? 'rgba(139,124,255,0.12)' : 'rgba(91,91,240,0.1)' },
+    separator: { color: c.axis, activeBackgroundColor: overlayFill },
     crosshair: {
       horizontal: {
         line: { color: c.crosshair, style: 'dashed', dashedValue: [4, 4] },
@@ -119,18 +129,18 @@ export function chartStyles(theme: Theme, candleType: string): DeepPartial<Style
     overlay: {
       point: {
         color: c.accent,
-        borderColor: theme === 'dark' ? 'rgba(139,124,255,0.35)' : 'rgba(91,91,240,0.3)',
+        borderColor: theme === 'dark' ? 'rgba(90,185,252,0.35)' : 'rgba(10,110,209,0.3)',
         borderSize: 1,
         radius: 4,
         activeColor: c.accent,
-        activeBorderColor: theme === 'dark' ? 'rgba(139,124,255,0.4)' : 'rgba(91,91,240,0.35)',
+        activeBorderColor: theme === 'dark' ? 'rgba(90,185,252,0.4)' : 'rgba(10,110,209,0.35)',
         activeBorderSize: 3,
         activeRadius: 5,
       },
       line: { color: c.accent, size: 1.5 },
-      rect: { color: theme === 'dark' ? 'rgba(139,124,255,0.12)' : 'rgba(91,91,240,0.1)', borderColor: c.accent, borderSize: 1 },
-      polygon: { color: theme === 'dark' ? 'rgba(139,124,255,0.12)' : 'rgba(91,91,240,0.1)', borderColor: c.accent },
-      text: { color: c.textStrong, family: "'Geist Variable', sans-serif", size: 12, backgroundColor: c.tag, borderColor: c.tag, borderRadius: 4 },
+      rect: { color: overlayFill, borderColor: c.accent, borderSize: 1 },
+      polygon: { color: overlayFill, borderColor: c.accent },
+      text: { color: c.textStrong, family: SANS_FONT, size: 12, backgroundColor: c.tag, borderColor: c.tag, borderRadius: 4 },
     },
   }
 }

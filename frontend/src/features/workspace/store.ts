@@ -61,6 +61,7 @@ interface WorkspaceState {
   toggleTheme: () => void
   toggleSidePanel: (panel: SidePanel) => void
   openSidePanel: (panel: SidePanel) => void
+  setSidePanel: (panel: SidePanel | null) => void
   setDock: (open: boolean, tab?: DockTab) => void
   setActiveWatchlist: (id: number | null) => void
   addStudy: (scriptId: number, name: string) => void
@@ -113,6 +114,7 @@ export const useWorkspace = create<WorkspaceState>()(
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       toggleSidePanel: (panel) => set((s) => ({ sidePanel: s.sidePanel === panel ? null : panel })),
       openSidePanel: (sidePanel) => set({ sidePanel }),
+      setSidePanel: (sidePanel) => set({ sidePanel }),
       setDock: (dockOpen, tab) => set((s) => ({ dockOpen, dockTab: tab ?? s.dockTab })),
       setActiveWatchlist: (activeWatchlistId) => set({ activeWatchlistId }),
       addStudy: (scriptId, name) =>

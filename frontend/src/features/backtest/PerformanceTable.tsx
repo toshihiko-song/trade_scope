@@ -38,7 +38,7 @@ export function PerformanceTable({ summary }: { summary: BacktestSummary }) {
     <div className="h-full overflow-auto px-4 pb-4">
       <table className="w-full text-[12px]">
         <thead className="sticky top-0 bg-surface">
-          <tr className="text-[10px] tracking-wider text-subtle uppercase">
+          <tr className="text-[11px] font-medium text-subtle">
             <th className="py-2 text-left font-semibold">Metric</th>
             {cols.map(([c]) => (
               <th key={c} className="py-2 text-right font-semibold">

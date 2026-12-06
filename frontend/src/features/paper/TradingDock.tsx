@@ -30,19 +30,22 @@ export default function TradingDock() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-1 px-3 pt-2 pb-1">
+      <div className="no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto px-2 pt-2 pb-1 sm:px-3">
         {tabs.map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={cn('relative h-7 rounded-md px-2.5 text-[12px] font-medium transition-colors', tab === id ? 'text-foreground' : 'text-muted hover:text-foreground')}
+            className={cn(
+              'relative h-7 shrink-0 rounded-sm px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150',
+              tab === id ? 'text-foreground' : 'text-muted hover:text-foreground',
+            )}
           >
-            {tab === id && <motion.span layoutId="paper-tab" className="absolute inset-0 rounded-md bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
+            {tab === id && <motion.span layoutId="paper-tab" className="absolute inset-0 rounded-sm bg-surface-2" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
             <span className="relative">{label}</span>
           </button>
         ))}
         <div className="flex-1" />
-        <span className="mr-2 hidden text-[11px] text-subtle sm:inline">
+        <span className="mr-2 hidden whitespace-nowrap text-[11px] text-subtle lg:inline">
           Equity <span className="tabular font-mono text-foreground">{formatMoney(equity)}</span> · uPnL{' '}
           <span className={cn('tabular font-mono', tone(unrealized))}>{formatMoney(unrealized, true)}</span>
         </span>

@@ -21,7 +21,7 @@ import { bracketError, defaultBracket, pnlAt } from './calc'
 import type { PositionSide } from './types'
 
 const GROUP = 'paper-lines'
-const WARN = '#f5b14c'
+const WARN = '#f5c14c'
 const NAME = 'paperLine'
 
 type Kind = 'entry' | 'sl' | 'tp' | 'liq' | 'order'
