@@ -6,8 +6,8 @@ import type { Timeframe } from '@/shared/lib/types'
 import { uid } from '@/shared/lib/utils'
 
 export type ChartType = 'candle_solid' | 'candle_stroke' | 'ohlc' | 'area'
-export type SidePanel = 'watchlist' | 'alerts'
-export type DockTab = 'editor' | 'events' | 'tester'
+export type SidePanel = 'watchlist' | 'alerts' | 'trade'
+export type DockTab = 'editor' | 'events' | 'tester' | 'trading'
 export type Theme = 'dark' | 'light'
 
 export type LineDash = 'solid' | 'dashed' | 'dotted'
@@ -60,6 +60,7 @@ interface WorkspaceState {
   setChartType: (t: ChartType) => void
   toggleTheme: () => void
   toggleSidePanel: (panel: SidePanel) => void
+  openSidePanel: (panel: SidePanel) => void
   setDock: (open: boolean, tab?: DockTab) => void
   setActiveWatchlist: (id: number | null) => void
   addStudy: (scriptId: number, name: string) => void
@@ -111,6 +112,7 @@ export const useWorkspace = create<WorkspaceState>()(
       setChartType: (chartType) => set({ chartType }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       toggleSidePanel: (panel) => set((s) => ({ sidePanel: s.sidePanel === panel ? null : panel })),
+      openSidePanel: (sidePanel) => set({ sidePanel }),
       setDock: (dockOpen, tab) => set((s) => ({ dockOpen, dockTab: tab ?? s.dockTab })),
       setActiveWatchlist: (activeWatchlistId) => set({ activeWatchlistId }),
       addStudy: (scriptId, name) =>

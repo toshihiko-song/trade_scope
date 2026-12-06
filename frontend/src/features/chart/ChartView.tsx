@@ -1,5 +1,5 @@
 import { type Chart, dispose, init, type Point } from 'klinecharts'
-import { Bell, ChevronsRight, Copy, Lock, Minus, RotateCcw, RotateCw, Slash, Trash2 } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Bell, ChevronsRight, Copy, Lock, Minus, RotateCcw, RotateCw, Slash, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { toast } from 'sonner'
@@ -17,6 +17,9 @@ import { registerPineIndicator } from '@/features/indicators/pineIndicator'
 import { StudyLegend } from '@/features/indicators/StudyLegend'
 import { type LoadedRange, useStudies } from '@/features/indicators/useStudies'
 import { fetchBars } from '@/features/market/api'
+import { usePaperLines } from '@/features/paper/chartLines'
+import { useTicket } from '@/features/paper/ticketStore'
+import type { OrderSide } from '@/features/paper/types'
 import { useWorkspace } from '@/features/workspace/store'
 import { formatPrice, pricePrecision } from '@/shared/lib/format'
 import { realtime } from '@/shared/lib/realtime'
@@ -189,6 +192,7 @@ export function ChartView() {
   }, [activeTool, chart])
 
   const studies = useStudies(chart, symbol, timeframe, loaded)
+  usePaperLines(chart, symbol)
 
   // ---- context menu on empty chart area ----------------------------------------------------
   const onContextMenu = useCallback(
@@ -423,6 +427,25 @@ export function ChartView() {
             >
               Add alert at this price
             </MenuButton>
+            {(['buy', 'sell'] as OrderSide[]).map((side) => {
+              const last = chart?.getDataList().at(-1)?.close ?? chartMenu.price
+              const price = Number(chartMenu.price.toFixed(precision))
+              // Below the price a buy waits as a limit and a sell as a stop; above, the reverse.
+              const orderType = (price < last) === (side === 'buy') ? 'limit' : 'stop'
+              return (
+                <MenuButton
+                  key={side}
+                  icon={side === 'buy' ? <ArrowUpRight /> : <ArrowDownRight />}
+                  onClick={() => {
+                    useTicket.getState().prefill({ side, orderType, price })
+                    useWorkspace.getState().openSidePanel('trade')
+                    setChartMenu(null)
+                  }}
+                >
+                  {side === 'buy' ? 'Buy' : 'Sell'} {orderType} @ {formatPrice(price, precision)}
+                </MenuButton>
+              )
+            })}
             <MenuButton
               icon={<Minus />}
               onClick={() => {

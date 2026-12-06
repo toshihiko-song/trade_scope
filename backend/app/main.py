@@ -18,6 +18,8 @@ from app.features.drawings.router import router as drawings_router
 from app.features.market.live import bar_streams, quote_streams
 from app.features.market.providers.registry import registry
 from app.features.market.router import router as market_router
+from app.features.paper.engine import engine as paper_engine
+from app.features.paper.router import router as paper_router
 from app.features.realtime.router import router as realtime_router
 from app.features.scripts.router import router as scripts_router
 from app.features.settings.router import router as settings_router
@@ -36,10 +38,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     if settings.background_enabled:
         await alert_engine.start()
+        await paper_engine.start()
     try:
         yield
     finally:
         await alert_engine.stop()
+        await paper_engine.stop()
         await bar_streams.aclose()
         await quote_streams.aclose()
         await notifier_channels.aclose()
@@ -58,7 +62,7 @@ def create_app() -> FastAPI:
     )
     api = APIRouter(prefix="/api/v1")
     for router in (market_router, watchlists_router, drawings_router, scripts_router, alerts_router,
-                   settings_router, backtest_router):
+                   settings_router, backtest_router, paper_router):
         api.include_router(router)
 
     @api.get("/health", tags=["system"])

@@ -1,4 +1,4 @@
-import { Bell, Code2, FlaskConical, LayoutList, Moon, Search, Settings, Sun, TerminalSquare, X } from 'lucide-react'
+import { ArrowLeftRight, Bell, BriefcaseBusiness, Code2, FlaskConical, LayoutDashboard, LayoutList, Moon, Search, Settings, Sun, TerminalSquare, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels'
@@ -13,6 +13,9 @@ import { ChartView } from '@/features/chart/ChartView'
 import { TimeframeQuickSwitch } from '@/features/chart/TimeframeQuickSwitch'
 import { useTypeToSearch } from '@/features/chart/useTypeToSearch'
 import { IndicatorPicker } from '@/features/indicators/IndicatorPicker'
+import { usePaperAccount, usePaperEvents } from '@/features/paper/api'
+import { useJournal } from '@/features/paper/journalStore'
+import { OrderTicket } from '@/features/paper/OrderTicket'
 import { useSystemInfo } from '@/features/settings/api'
 import { SettingsDialog } from '@/features/settings/SettingsDialog'
 import { SymbolSearch } from '@/features/symbols/SymbolSearch'
@@ -26,12 +29,19 @@ import { Tooltip } from '@/shared/ui/overlays'
 
 const ScriptEditor = lazy(() => import('@/features/scripts/ScriptEditor'))
 const StrategyTester = lazy(() => import('@/features/backtest/StrategyTester'))
+const TradingDock = lazy(() => import('@/features/paper/TradingDock'))
+const TradingJournal = lazy(() => import('@/features/paper/TradingJournal'))
+
+const SIDE_LABEL = { watchlist: 'Watchlists', alerts: 'Alerts', trade: 'Trade' } as const
+const DOCK_LABEL = { editor: 'Pine editor', tester: 'Strategy tester', events: 'Alert log', trading: 'Paper trading' } as const
 
 export function AppShell() {
   useAlertNotifications()
+  usePaperEvents()
   useTypeToSearch()
   const sidePanel = useWorkspace((s) => s.sidePanel)
   const dockOpen = useWorkspace((s) => s.dockOpen)
+  const journalOpen = useJournal((s) => s.open)
 
   const mainLayout = useDefaultLayout({ id: 'ts.main', panelIds: sidePanel ? ['center', 'side'] : ['center'] })
   const centerLayout = useDefaultLayout({ id: 'ts.center', panelIds: dockOpen ? ['chart', 'dock'] : ['chart'] })
@@ -89,8 +99,8 @@ export function AppShell() {
                       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                       className="h-full"
                     >
-                      <ErrorBoundary label={sidePanel === 'watchlist' ? 'Watchlists' : 'Alerts'}>
-                        {sidePanel === 'watchlist' ? <WatchlistPanel /> : <AlertsPanel />}
+                      <ErrorBoundary label={SIDE_LABEL[sidePanel]}>
+                        {sidePanel === 'watchlist' ? <WatchlistPanel /> : sidePanel === 'alerts' ? <AlertsPanel /> : <OrderTicket />}
                       </ErrorBoundary>
                     </motion.div>
                   </AnimatePresence>
@@ -105,6 +115,15 @@ export function AppShell() {
       <IndicatorPicker />
       <SettingsDialog />
       <CreateAlertDialog />
+      <AnimatePresence>
+        {journalOpen && (
+          <Suspense key="journal" fallback={null}>
+            <ErrorBoundary label="Trading dashboard">
+              <TradingJournal />
+            </ErrorBoundary>
+          </Suspense>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -119,6 +138,7 @@ function Rail() {
   const { toggleSidePanel, setDock, setSearchOpen, setSettingsOpen, toggleTheme } = useWorkspace.getState()
   const { data: alerts } = useAlerts()
   const activeAlerts = alerts?.filter((a) => a.active).length ?? 0
+  const { data: paper } = usePaperAccount()
 
   const toggleDock = (tab: DockTab) => setDock(!(dockOpen && dockTab === tab), tab)
 
@@ -139,6 +159,9 @@ function Rail() {
       <RailButton label="Alerts" active={sidePanel === 'alerts'} onClick={() => toggleSidePanel('alerts')} indicator="side" badge={activeAlerts}>
         <Bell />
       </RailButton>
+      <RailButton label="Trade (paper)" active={sidePanel === 'trade'} onClick={() => toggleSidePanel('trade')} indicator="side" badge={paper?.openPositions}>
+        <ArrowLeftRight />
+      </RailButton>
       <RailDivider />
       <RailButton label="Pine editor" active={dockOpen && dockTab === 'editor'} onClick={() => toggleDock('editor')} indicator="dock">
         <Code2 />
@@ -148,6 +171,12 @@ function Rail() {
       </RailButton>
       <RailButton label="Alert log" active={dockOpen && dockTab === 'events'} onClick={() => toggleDock('events')} indicator="dock">
         <TerminalSquare />
+      </RailButton>
+      <RailButton label="Positions & stats" active={dockOpen && dockTab === 'trading'} onClick={() => toggleDock('trading')} indicator="dock">
+        <BriefcaseBusiness />
+      </RailButton>
+      <RailButton label="Trading dashboard" onClick={() => useJournal.getState().setOpen(true)}>
+        <LayoutDashboard />
       </RailButton>
       <div className="flex-1" />
       <ModeChip />
@@ -264,6 +293,7 @@ function Dock() {
             ['editor', 'Pine editor', Code2],
             ['tester', 'Strategy tester', FlaskConical],
             ['events', 'Alert log', TerminalSquare],
+            ['trading', 'Paper trading', BriefcaseBusiness],
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -288,7 +318,7 @@ function Dock() {
         </button>
       </div>
       <div className="min-h-0 flex-1">
-        <ErrorBoundary key={dockTab} label={{ editor: 'Pine editor', tester: 'Strategy tester', events: 'Alert log' }[dockTab]}>
+        <ErrorBoundary key={dockTab} label={DOCK_LABEL[dockTab]}>
         {dockTab === 'editor' ? (
           <Suspense fallback={<div className="skeleton m-4 h-[calc(100%-2rem)] rounded-lg" />}>
             <ScriptEditor />
@@ -296,6 +326,10 @@ function Dock() {
         ) : dockTab === 'tester' ? (
           <Suspense fallback={<div className="skeleton m-4 h-[calc(100%-2rem)] rounded-lg" />}>
             <StrategyTester />
+          </Suspense>
+        ) : dockTab === 'trading' ? (
+          <Suspense fallback={<div className="skeleton m-4 h-[calc(100%-2rem)] rounded-lg" />}>
+            <TradingDock />
           </Suspense>
         ) : (
           <AlertEventsLog />

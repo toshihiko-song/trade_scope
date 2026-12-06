@@ -1,7 +1,7 @@
-"""Phase 2 seam: order execution interface. Not wired into anything yet.
+"""Seam for live order execution. Not wired into anything yet.
 
-Paper is the default and the only mode Phase 2 will start with; a live executor (CCXT,
-MEXC first) will only be constructed when `LIVE_TRADING_ENABLED=true` and keys are set.
+Paper trading is implemented in `app.features.paper`. A live executor (CCXT, MEXC first)
+will only be constructed when `LIVE_TRADING_ENABLED=true` and keys are set.
 """
 
 from dataclasses import dataclass

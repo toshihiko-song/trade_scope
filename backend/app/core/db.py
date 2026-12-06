@@ -87,8 +87,11 @@ def init_db() -> None:
     from app.features.alerts import models as _alerts  # noqa: F401
     from app.features.drawings import models as _drawings  # noqa: F401
     from app.features.market import models as _market  # noqa: F401
+    from app.features.paper import models as _paper
     from app.features.scripts import models as _scripts  # noqa: F401
     from app.features.settings import models as _settings  # noqa: F401
     from app.features.watchlists import models as _watchlists  # noqa: F401
 
     Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        _paper.migrate(conn)

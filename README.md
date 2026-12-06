@@ -7,10 +7,24 @@ A personal charting workspace for crypto, US stocks and Philippine (PSE) stocks.
 - **Pine-like scripts (pinelite):** a Monaco editor with syntax highlighting, error markers and 8 built-in indicators. Scripts render as overlays or in their own panes.
 - **Alerts:** price, drawing (crossing a trend line or horizontal line), % change, and script `alertcondition()`. Notifications go in-app (toast and chime), to Telegram, Discord, desktop (`notify-send`) and email.
 - **Strategy tester (backtesting):** run any `strategy()` script over up to about 25,000 bars of history. You get net profit, drawdown, profit factor, win rate, Sharpe and Sortino, and an equity curve against buy & hold. There is also a performance table (all, long and short trades) and a trade list; click a trade to jump to it on the chart. Trades are also drawn on the chart.
+- **Paper trading:** long or short any symbol with 1–500× leverage in isolated or cross margin, at market or with limit and stop entry orders, plus an optional stop loss and take profit. Open the **Trade** panel from the left rail, or right-click the chart to buy or sell at a price. Positions show live P&L and ROE. Entry, stop, target and liquidation lines are drawn on the chart. **Drag a stop loss or take profit line** to move it (the line shows the P&L at that price while you drag; it saves when you let go). Click **+ SL** / **+ TP** on the entry line to add one, or **✕** on a line to remove it. You can also type exact prices with the edit button next to any open position, in the Trade panel or the positions table. The **Positions & stats** dock has open positions (edit stops and targets, close all or half), pending orders and trade history. The full-screen **Trading dashboard** (left rail) filters by period, symbol and side and shows:
+  - **Overview:** net P&L, win rate, profit factor, expectancy, payoff ratio, drawdown and fees; the realized equity curve; wins vs losses (count, total, average, largest, hold time, streaks); the P&L distribution; results by weekday and hour; best and worst trades; and a breakdown by symbol, side, leverage and exit type.
+  - **Calendar:** daily P&L with weekly totals. Click a day to see its trades.
+  - **Trades:** filter wins or losses, sort by P&L, ROE or hold time, add a journal note to any trade, and export to CSV.
 - **Watchlists:** unlimited lists with drag-to-reorder and live prices. They stay virtualised for very long lists.
 - **⌘K command palette:** search every market at once, open recent symbols, and run commands.
 
-Trading is **paper-only** for now. `TRADING_MODE=paper` is the default, and live trading is locked behind `LIVE_TRADING_ENABLED`.
+Trading is **paper-only** for now.
+
+Paper trading rules:
+
+- **Account:** one account, starting at 10,000, which you can reset with any balance and fee.
+- **Positions:** each fill opens its own position, in isolated or cross margin.
+- **Isolated margin:** a position can lose at most its own margin.
+- **Cross margin:** the free balance (balance less isolated margins and pending-order reserves) backs every cross position together, so a cross position can lose more than its margin. All cross positions are liquidated together once that balance plus their combined unrealized P&L falls to their maintenance margin. Liquidation takes the remaining cross balance but never touches isolated margins, and the balance can't go negative. A cross position's liquidation price is an estimate that moves with your balance and your other positions.
+- **Fees:** 0.06% of the position value, charged on entry and again on exit.
+- **Liquidation (isolated):** at entry × (1 − 1/leverage + MMR) for longs and entry × (1 + 1/leverage − MMR) for shorts. The maintenance margin rate (MMR) is min(0.5%, 0.5 ÷ leverage), so it shrinks at high leverage the way exchange tiers do: at 500× a 0.1% move against you liquidates the position.
+- **When orders fill:** the backend watches live 1-minute prices, so stops, targets, liquidations and pending orders fire even when the browser is closed, as long as the backend is running. A stop loss fills at the live price. A take profit, and a limit order, fills at its price, or at a better one if the price jumps past it. `TRADING_MODE=paper` is the default, and live trading is locked behind `LIVE_TRADING_ENABLED`.
 
 ## Data sources (all keyless)
 
@@ -118,7 +132,8 @@ backend/app/
   core/        config, db (SQLite WAL), event bus, shared schemas
   features/
     market/      providers (ccxt, yahoo, pse), bar cache, live streams, search
-    exchange/    CCXT client factory, plus a paper-trading seam for phase 2
+    exchange/    CCXT client factory, plus the live-execution seam
+    paper/       paper trading: account, orders, positions, fill engine, stats
     watchlists/  drawings/  scripts/ (pinelite interpreter + strategy broker)  backtest/  alerts/ (engine + notifiers)
     settings/    realtime/ (WebSocket gateway)
 
@@ -130,6 +145,6 @@ frontend/src/
 
 ## Roadmap
 
-1. **Paper trading:** orders from the chart and from scripts, positions, P&L.
+1. ~~**Paper trading:**~~ done (orders from the chart, positions, P&L, history, stats). Orders from scripts are still to come.
 2. **Auto-trading:** any script can place orders through pluggable CCXT exchanges (MEXC first), spot and futures.
 3. ~~**Backtesting:**~~ done (strategy tester).
